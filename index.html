@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0E1012" id="metaThemeColor">
+  <meta name="description" content="Барбершоп «Арков» — для лысых">
+  <meta property="og:title" content="Барбершоп «Арков»">
+  <meta property="og:description" content="для лысых">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1012'/%3E%3Ccircle cx='10' cy='10' r='3' fill='none' stroke='%23039B4D' stroke-width='2.2'/%3E%3Ccircle cx='10' cy='22' r='3' fill='none' stroke='%23039B4D' stroke-width='2.2'/%3E%3Cpath d='M24 8L12 20M18 18l6 6M12 12l4 4' stroke='%23039B4D' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Барбершоп «Арков»</title>
+
+  <!-- Нативный SDK Telegram WebApp -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Шрифт Inter из оригинального 13_1.html -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       1. ДИЗАЙН-ТОКЕНЫ (1-в-1 из 13_1.html, тёмная тема барбершопа)
+       Акцентные токены автоматически пересчитываются из APP_CONFIG.accent
+       ========================================================================= */
+    :root {
+      --backdrop: #07080A;
+      --bg: #0E1012;
+      --surface: #16191D;
+      --surface-alt: #20242A;
+      --text: #F3EFE8;
+      --muted: #B4AFA6;
+      --line: rgba(243, 239, 232, 0.12);
+      --accent: #039B4D;
+      --accent-text: #16B865;
+      --accent-contrast: #0E1012;
+      --accent-soft: rgba(3, 155, 77, 0.16);
+      --scroll-thumb: rgba(243, 239, 232, 0.22);
+      --scroll-thumb-hover: rgba(243, 239, 232, 0.36);
+      --status: #5AD190;
+      --status-closed: #B4AFA6;
+      --error: #FF8585;
+      --shadow-shell: 0 24px 64px rgba(0, 0, 0, 0.5);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --text-title: 1.25rem;
+      --text-heading: 1.125rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-full: 999px;
+      --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px));
+      --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 160ms;
+      --t-mid: 220ms;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--text);
+      background-color: var(--backdrop);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; border: none; background: none; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    *:focus:not(:focus-visible) { outline: none; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .viewport { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; height: var(--tg-viewport-stable-height, 100dvh); padding: 16px; }
+
+    .app-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 430px;
+      height: min(860px, 100%);
+      background-color: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow-shell);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 480px) {
+      .viewport { padding: 0; }
+      .app-shell { max-width: 100%; height: 100%; border: none; border-radius: 0; box-shadow: none; }
+    }
+
+    /* =========================================================================
+       2. ШАПКА БИЗНЕСА (Чистый режим без демо-панели)
+       ========================================================================= */
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: calc(14px + var(--safe-top)) 16px 14px;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      flex-shrink: 0;
+    }
+    .brand-logo svg { width: 24px; height: 24px; }
+    .brand-info { flex: 1; min-width: 0; }
+    .brand-title { font-size: var(--text-title); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-tagline { margin-top: 2px; font-size: var(--text-sm); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; font-size: var(--text-sm); font-weight: 500; color: var(--muted); }
+    .brand-status.is-open { color: var(--status); }
+    .brand-status.is-closed { color: var(--status-closed); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background-color: currentColor; flex-shrink: 0; }
+
+    /* =========================================================================
+       3. ПРОКРУЧИВАЕМАЯ ОБЛАСТЬ И ЗАГОЛОВКИ СЕКЦИЙ
+       ========================================================================= */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+      padding: 18px 16px 28px;
+    }
+    .app-scroll::-webkit-scrollbar, .modal-sheet::-webkit-scrollbar { width: 6px; height: 6px; }
+    .app-scroll::-webkit-scrollbar-track, .modal-sheet::-webkit-scrollbar-track { background: transparent; }
+    .app-scroll::-webkit-scrollbar-thumb, .modal-sheet::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); border-radius: 999px; }
+    .app-scroll::-webkit-scrollbar-thumb:hover, .modal-sheet::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+
+    .screen { transition: opacity var(--t-mid) var(--ease), transform var(--t-mid) var(--ease); }
+    .screen.is-entering { opacity: 0; transform: translateY(8px); }
+
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .section-title { font-size: var(--text-heading); font-weight: 700; letter-spacing: -0.015em; color: var(--text); }
+    .section-meta { font-size: var(--text-sm); color: var(--muted); flex-shrink: 0; }
+
+    /* =========================================================================
+       4. КАТАЛОГ УСЛУГ (1-в-1 карточки из 13_1.html)
+       ========================================================================= */
+    .catalog-list { display: flex; flex-direction: column; gap: 12px; }
+    .catalog-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+    .catalog-item:active { transform: scale(0.99); }
+    @media (hover: hover) {
+      .catalog-item:hover { border-color: var(--accent-text); }
+    }
+    .item-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 78px;
+      height: 78px;
+      align-self: flex-start;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .item-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; }
+    .item-icon[hidden] { display: none; }
+    .item-icon svg { width: 100%; height: 100%; stroke-width: 1.8; }
+    .item-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .item-name { font-size: var(--text-body); font-weight: 700; line-height: 1.28; color: var(--text); }
+    .item-desc { margin-top: 4px; font-size: var(--text-sm); line-height: 1.4; color: var(--muted); }
+    .item-meta { margin-top: 6px; font-size: var(--text-sm); font-weight: 500; color: var(--muted); }
+    .item-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; }
+    .item-price { font-size: var(--text-body); font-weight: 700; color: var(--text); }
+    .btn-select {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+    }
+    .btn-select:active { transform: scale(0.96); opacity: 0.85; }
+    .catalog-note { margin-top: 16px; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
+
+    /* Поиск и фильтр по категориям (показываются автоматически при > 5 позиций из API) */
+    .catalog-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .catalog-search-wrap { position: relative; display: flex; align-items: center; }
+    .catalog-search-input { min-height: 44px; padding: 10px 44px 10px 14px; background-color: var(--surface); }
+    .catalog-search-clear {
+      position: absolute;
+      right: 0;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      color: var(--muted);
+      border-radius: var(--radius-md);
+    }
+    .catalog-search-clear[hidden] { display: none; }
+    .catalog-search-clear svg { width: 16px; height: 16px; }
+    .category-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .category-chips::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+    }
+    .cat-chip[aria-checked="true"] { background-color: var(--accent); color: var(--accent-contrast); border-color: var(--line); font-weight: 600; }
+    .cat-chip:active { transform: scale(0.96); opacity: 0.88; }
+    .catalog-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 16px;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      text-align: center;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       5. ФОРМА ЗАПИСИ (1-в-1 из 13_1.html)
+       ========================================================================= */
+    .form-surface {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .form-group + .form-group { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .field-label { display: block; margin-bottom: 8px; font-size: var(--text-sm); font-weight: 600; color: var(--text); }
+    .field-label-plain { display: block; margin-bottom: 6px; font-size: var(--text-sm); font-weight: 500; color: var(--muted); }
+    .field-stack { display: flex; flex-direction: column; gap: 12px; }
+    .conditional-block { margin-top: 14px; }
+    .conditional-block.is-first { margin-top: 0; }
+    .conditional-block[hidden] { display: none; }
+
+    .control-input, .control-textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.4;
+      transition: border-color var(--t-fast) var(--ease);
+    }
+    .control-textarea { min-height: 82px; resize: vertical; }
+    .control-input::placeholder, .control-textarea::placeholder { color: var(--muted); opacity: 0.9; }
+    .control-input:focus-visible, .control-textarea:focus-visible { border-color: var(--accent-text); }
+    .control-input.is-invalid, .control-textarea.is-invalid { border-color: var(--error); }
+    .field-error { display: none; margin-top: 6px; font-size: var(--text-sm); color: var(--error); line-height: 1.35; }
+    .field-error.is-visible { display: block; }
+
+    /* Триггер выбора услуги */
+    .item-picker-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 60px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      text-align: left;
+      transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+    .item-picker-trigger:active { transform: scale(0.99); }
+    .item-picker-thumb {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .item-picker-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-picker-thumb .item-icon { width: 22px; height: 22px; }
+    .item-picker-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .item-picker-name { font-size: var(--text-body); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-picker-sub { font-size: var(--text-sm); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-picker-chevron { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; }
+    .selected-detail { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: var(--text-sm); color: var(--muted); }
+    .selected-detail strong { color: var(--text); font-weight: 700; }
+
+    /* Сегментированные переключатели и слоты */
+    .segmented { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .segmented.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+      min-height: 46px;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-align: center;
+      transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+    }
+    .seg-btn[aria-checked="true"] { background-color: var(--accent); color: var(--accent-contrast); border-color: var(--line); }
+    .seg-btn:disabled { opacity: 0.58; }
+    .seg-btn:not(:disabled):active { transform: scale(0.97); }
+    .seg-sub { font-size: 0.75rem; font-weight: 500; opacity: 0.88; }
+
+    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .slot-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 8px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+    }
+    .slot-btn[aria-checked="true"] { background-color: var(--accent); color: var(--accent-contrast); border: 1px solid var(--line); }
+    .slot-btn:disabled { opacity: 0.58; text-decoration: line-through; }
+    .slot-btn:not(:disabled):active { transform: scale(0.96); }
+    .slots-hint { margin-top: 8px; font-size: var(--text-sm); color: var(--muted); line-height: 1.4; }
+    .slots-hint[hidden] { display: none; }
+
+    /* Итого и согласие */
+    .summary-block {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .summary-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--text-sm); color: var(--muted); }
+    .summary-row + .summary-row { margin-top: 6px; }
+    .summary-total {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .summary-total-value { font-size: var(--text-title); font-weight: 700; color: var(--text); }
+
+    .consent-block { margin-top: 14px; }
+    .consent-label { display: flex; align-items: flex-start; gap: 10px; font-size: var(--text-sm); line-height: 1.45; color: var(--muted); cursor: pointer; }
+    .consent-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 6px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .consent-checkbox:checked { background-color: var(--accent); border: 1px solid var(--line); }
+    .consent-checkbox:checked::after {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 3px;
+      width: 6px;
+      height: 11px;
+      border: solid var(--accent-contrast);
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(45deg);
+    }
+    .consent-checkbox.is-invalid { border-color: var(--error); }
+    .consent-link {
+      display: inline;
+      padding: 2px 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      text-align: left;
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 14px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent);
+      border: 1px solid var(--line);
+      color: var(--accent-contrast);
+      font-size: var(--text-body);
+      font-weight: 700;
+      transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+    }
+    .btn-primary:active:not(:disabled) { transform: scale(0.985); opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.65; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+    }
+    .btn-secondary:active { transform: scale(0.985); opacity: 0.88; }
+    .form-note { margin-top: 10px; font-size: 0.75rem; line-height: 1.45; color: var(--muted); text-align: center; }
+
+    /* =========================================================================
+       6. ИНФО И ЧАСТЫЕ ВОПРОСЫ (1-в-1 из 13_1.html)
+       ========================================================================= */
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+    .info-row + .info-row { border-top: 1px solid var(--line); }
+    .info-content { flex: 1; min-width: 0; }
+    .info-label { font-size: var(--text-sm); color: var(--muted); }
+    .info-value { margin-top: 2px; font-size: var(--text-body); font-weight: 600; color: var(--text); line-height: 1.38; overflow-wrap: anywhere; }
+    .info-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+    }
+    .info-action:active { transform: scale(0.96); opacity: 0.86; }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .faq-item + .faq-item { border-top: 1px solid var(--line); }
+    .faq-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .faq-chevron { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; transition: transform var(--t-fast) var(--ease); }
+    .faq-btn[aria-expanded="true"] .faq-chevron { transform: rotate(180deg); }
+    .faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-mid) var(--ease); }
+    .faq-panel.is-open { grid-template-rows: 1fr; }
+    .faq-inner { overflow: hidden; }
+    .faq-answer { padding: 0 16px 14px; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
+
+    /* =========================================================================
+       7. НИЖНЯЯ НАВИГАЦИЯ (Строго 3 вкладки: Прайс / Запись / Инфо)
+       ========================================================================= */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 6px 6px calc(8px + var(--safe-bottom));
+      background-color: var(--surface);
+      border-top: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: var(--radius-md);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+    .nav-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .nav-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .nav-btn[aria-current="page"] { color: var(--accent-text); background-color: var(--accent-soft); }
+    .nav-btn:active { transform: scale(0.96); }
+
+    /* =========================================================================
+       8. МОДАЛЬНЫЕ ОКНА И НИЖНИЕ ШТОРКИ (1-в-1 из 13_1.html)
+       ========================================================================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 0 0;
+      background-color: rgba(0, 0, 0, 0.56);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--t-mid) var(--ease), visibility 0s linear var(--t-mid);
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity var(--t-mid) var(--ease), visibility 0s linear 0s;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-height: 88dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+      padding: 10px 16px calc(18px + var(--safe-bottom));
+      background-color: var(--bg);
+      border-top: 1px solid var(--line);
+      border-radius: 24px 24px 0 0;
+      transform: translateY(100%);
+      transition: transform var(--t-mid) var(--ease);
+    }
+    .modal-backdrop.is-open .modal-sheet { transform: translateY(0); }
+    .sheet-handle { width: 38px; height: 4px; margin: 0 auto 10px; border-radius: var(--radius-full); background-color: var(--line); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .sheet-head-title { font-size: var(--text-heading); font-weight: 700; color: var(--text); }
+    .sheet-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .sheet-close svg { width: 18px; height: 18px; }
+
+    /* Выбор услуги в форме */
+    .item-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 64px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      text-align: left;
+    }
+    .item-option + .item-option { margin-top: 8px; }
+    .item-option[aria-checked="true"] { border-color: var(--accent-text); background-color: var(--accent-soft); }
+    .item-option-thumb { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+    .item-option-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-option-thumb .item-icon { width: 22px; height: 22px; }
+    .item-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .item-option-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .item-option-name { font-size: var(--text-sm); font-weight: 700; color: var(--text); min-width: 0; }
+    .item-option-price { font-size: var(--text-sm); font-weight: 700; color: var(--text); flex-shrink: 0; }
+    .item-option-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
+    .item-option-meta { font-size: 0.75rem; color: var(--muted); }
+    .picker-check { width: 18px; height: 18px; color: var(--accent-text); flex-shrink: 0; opacity: 0; }
+    .item-option[aria-checked="true"] .picker-check { opacity: 1; }
+
+    /* Модалка подтверждения заявки (карточка из 13_1.html) */
+    .modal-subtitle { margin-bottom: 12px; font-size: var(--text-sm); color: var(--muted); line-height: 1.45; }
+    .order-preview {
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+    }
+    .msg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .msg-sender { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .msg-avatar { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background-color: var(--accent); color: var(--accent-contrast); flex-shrink: 0; }
+    .msg-avatar svg { width: 17px; height: 17px; }
+    .msg-title { font-size: var(--text-sm); font-weight: 700; color: var(--text); }
+    .msg-sub { font-size: 0.75rem; color: var(--muted); }
+    .msg-time { font-size: 0.75rem; color: var(--muted); flex-shrink: 0; }
+    .msg-order-type { margin-bottom: 8px; font-size: var(--text-body); font-weight: 700; color: var(--text); }
+    .msg-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: var(--text-sm); }
+    .msg-key { color: var(--muted); flex-shrink: 0; }
+    .msg-val { color: var(--text); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+    .msg-total { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--text-body); font-weight: 700; color: var(--text); }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .modal-actions .btn-primary { margin-top: 0; }
+
+    .copy-fallback-textarea { margin-bottom: 12px; min-height: 92px; }
+    .privacy-modal-text { margin-bottom: 16px; font-size: var(--text-body); line-height: 1.5; color: var(--muted); }
+
+    /* Уведомление */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(74px + var(--safe-bottom));
+      z-index: 60;
+      max-width: calc(100% - 28px);
+      padding: 10px 16px;
+      border-radius: var(--radius-full);
+      background-color: var(--text);
+      color: var(--bg);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      transform: translate(-50%, 10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="app-shell" id="appShell">
+      <!-- Шапка бизнеса -->
+      <header class="app-header" id="appHeader">
+        <div class="brand-logo" id="brandLogo" aria-hidden="true"></div>
+        <div class="brand-info">
+          <h1 class="brand-title" id="brandTitle">Барбершоп «Арков»</h1>
+          <p class="brand-tagline" id="brandTagline">для лысых</p>
+          <div class="brand-status is-open" id="brandStatus">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="brandStatusText">Открыто до 21:00</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Основная прокручиваемая область -->
+      <main class="app-scroll" id="appScroll">
+        <div class="screen" id="screenRoot"></div>
+      </main>
+
+      <!-- Нижняя навигация: строго 3 вкладки (Прайс / Запись / Инфо) -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="Основная навигация">
+        <button type="button" class="nav-btn" data-tab="catalog" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Прайс</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="form">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg>
+          <span>Запись</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>Инфо</span>
+        </button>
+      </nav>
+
+      <!-- Шторка выбора услуги из формы записи -->
+      <div class="modal-backdrop" id="itemPickerModal" role="dialog" aria-modal="true" aria-labelledby="itemPickerTitle" aria-hidden="true" inert>
+        <div class="modal-sheet">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-head">
+            <h2 class="sheet-head-title" id="itemPickerTitle">Выберите услугу</h2>
+            <button type="button" class="sheet-close" id="itemPickerCloseBtn" aria-label="Закрыть выбор услуги">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="itemPickerBody" role="radiogroup" aria-label="Список услуг"></div>
+        </div>
+      </div>
+
+      <!-- Модальное окно подтверждения заявки -->
+      <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-hidden="true" inert>
+        <div class="modal-sheet">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-head">
+            <h2 class="sheet-head-title" id="confirmModalTitle">Заявка оформлена</h2>
+            <button type="button" class="sheet-close" id="confirmModalCloseBtn" aria-label="Закрыть окно подтверждения">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p class="modal-subtitle" id="confirmModalSubtitle">Администратор получил вашу заявку и скоро свяжется для подтверждения времени.</p>
+          <div class="order-preview" id="orderPreview"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="modalCopyOrderBtn">Скопировать текст заявки</button>
+            <button type="button" class="btn-primary" id="modalDoneBtn">Понятно</button>
+            <button type="button" class="btn-secondary" id="modalResetBtn">Оформить ещё</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Резервное окно ручного копирования -->
+      <div class="modal-backdrop" id="copyFallbackModal" role="dialog" aria-modal="true" aria-labelledby="copyFallbackTitle" aria-hidden="true" inert>
+        <div class="modal-sheet">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-head">
+            <h2 class="sheet-head-title" id="copyFallbackTitle">Скопируйте вручную</h2>
+            <button type="button" class="sheet-close" id="copyFallbackCloseBtn" aria-label="Закрыть окно копирования">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p class="modal-subtitle">Выделите текст и нажмите Ctrl+C (или долгое нажатие на телефоне).</p>
+          <textarea id="copyFallbackInput" class="control-textarea copy-fallback-textarea" readonly aria-label="Текст для копирования"></textarea>
+          <button type="button" class="btn-primary" id="copyFallbackDoneBtn">Закрыть</button>
+        </div>
+      </div>
+
+      <!-- Модальное окно политики конфиденциальности -->
+      <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle" aria-hidden="true" inert>
+        <div class="modal-sheet">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-head">
+            <h2 class="sheet-head-title" id="privacyModalTitle">Политика конфиденциальности</h2>
+            <button type="button" class="sheet-close" id="privacyModalCloseBtn" aria-label="Закрыть политику конфиденциальности">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p class="privacy-modal-text" id="privacyModalText"></p>
+          <button type="button" class="btn-primary" id="privacyModalDoneBtn">Понятно</button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         ЕДИНЫЙ КОНФИГ БАРБЕРШОПА «АРКОВ»
+         При подключении сервера укажите apiBaseUrl (например, 'https://domain.ru')
+         ========================================================================= */
+      const APP_CONFIG = {
+        apiBaseUrl: '',
+        businessName: 'Барбершоп «Арков»',
+        tagline: 'для лысых',
+        accent: '#039B4D',
+        phone: '+7 (999) 88888888',
+        address: '',
+        hours: 'Ежедневно с 10:00 до 21:00',
+        hoursRange: { open: 10, close: 21 },
+        leadTimeMinutes: 30,
+        catalogNote: 'В стоимость каждой услуги входит мытьё головы и укладка матовым средством.',
+        terms: 'Оплата картой или наличными после визита. Бесплатная отмена за 2 часа до записи.',
+        masters: ['Любой', 'Артём', 'Денис', 'Максим'],
+        slots: ['10:00', '12:30', '15:00', '17:30', '19:00'],
+        faq: [
+          { q: 'Можно ли прийти без записи?', a: 'Если у мастера есть свободное окно, с радостью примем. Но лучше занять время заранее здесь.' },
+          { q: 'Как перенести или отменить визит?', a: 'Напишите в ответ на подтверждение или позвоните нам минимум за 2 часа до начала.' },
+          { q: 'Есть ли парковка рядом?', a: 'Да, вдоль здания есть бесплатные места, обычно свободно в любое время дня.' },
+          { q: 'Делаете ли скидку на первую стрижку?', a: 'Да, для новых гостей действует скидка 200 ₽ на первый визит. Просто скажите администратору, что вы у нас впервые.' }
+        ]
+      };
+
+      /* Иконки строго из оригинального 13_1.html */
+      const ICONS = {
+        logoBarber: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>',
+        scissors: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>',
+        combo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M9 6l9 9"/><rect x="4" y="4" width="6" height="6" rx="1.5"/><path d="M14 14l6 6"/></svg>',
+        beard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c0 5 3.6 10 8 10s8-5 8-10c-2 1-4 1.5-8 1.5S6 11 4 10z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+        kid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 10h.01M15 10h.01M9 5c1-1 4-1 5 1"/></svg>',
+        spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z"/></svg>',
+        drop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.2 6 10.5a6 6 0 1 1-12 0C6 9.2 12 3 12 3z"/></svg>',
+        shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>'
+      };
+
+      /* Базовый прайс «Барбершоп «Арков»» (точные значения из Base64-параметра items) */
+      const FALLBACK_ITEMS = [
+        {
+          id: 'b-haircut',
+          name: 'попап',
+          category: 'Стрижки',
+          description: '',
+          meta: '',
+          price: 1200,
+          icon: 'scissors',
+          gradient: 'linear-gradient(135deg, #2D2218 0%, #5A3A1E 100%)',
+          iconColor: '#F3C79B'
+        },
+        {
+          id: 'b-combo',
+          name: 'попа',
+          category: 'Комплексы',
+          description: '',
+          meta: '',
+          price: 1800,
+          icon: 'combo',
+          gradient: 'linear-gradient(135deg, #241F1B 0%, #684122 100%)',
+          iconColor: '#F5CDA2'
+        },
+        {
+          id: 'b-beard',
+          name: 'попа',
+          category: 'Борода',
+          description: '',
+          meta: '',
+          price: 800,
+          icon: 'beard',
+          gradient: 'linear-gradient(135deg, #1E2228 0%, #483220 100%)',
+          iconColor: '#EBB884'
+        },
+        {
+          id: 'b-kid',
+          name: 'попа',
+          category: 'Стрижки',
+          description: '',
+          meta: '',
+          price: 900,
+          icon: 'kid',
+          gradient: 'linear-gradient(135deg, #22262B 0%, #3E3328 100%)',
+          iconColor: '#DFC3A5'
+        }
+      ];
+
+      /* Базовая тёмная тема барбершопа из 13_1.html */
+      const BASE_THEME = {
+        backdrop: '#07080A',
+        bg: '#0E1012',
+        surface: '#16191D',
+        surfaceAlt: '#20242A',
+        text: '#F3EFE8',
+        muted: '#B4AFA6',
+        line: 'rgba(243, 239, 232, 0.12)',
+        status: '#5AD190',
+        statusClosed: '#B4AFA6',
+        error: '#FF8585',
+        shadowShell: '0 24px 64px rgba(0, 0, 0, 0.5)'
+      };
+
+      const RU_MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+      const HAS_LETTER_RE = /[А-Яа-яЁёA-Za-z]/;
+      const HEX_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+      const GRADIENT_RE = /^linear-gradient\(\s*\d{1,3}deg\s*,\s*#[0-9a-fA-F]{3,8}\s+\d{1,3}%\s*,\s*#[0-9a-fA-F]{3,8}\s+\d{1,3}%\s*\)$/;
+      const MIN_CONTRAST = 4.5;
+      const REQUEST_TIMEOUT_MS = 8000;
+
+      /* ---------- Состояние приложения ---------- */
+      const state = {
+        items: [],
+        activeTab: 'catalog',
+        selectedItemId: null,
+        selectorValue: '',
+        dateIndex: 0,
+        userPickedDate: false,
+        timeSlot: '',
+        extraValue: '',
+        clientName: '',
+        clientPhone: '',
+        consentAccepted: false,
+        errors: {},
+        lastSubmission: null,
+        activeModalId: null,
+        modalStack: [],
+        modalReturnFocusEl: null,
+        modalFocusTimer: null,
+        historyModalDepth: 0,
+        pendingHistoryBackCount: 0,
+        closingFromPopstate: false,
+        lastAvailSig: '',
+        catalogSearch: '',
+        catalogCategory: 'all',
+        tg: null
+      };
+
+      /* ---------- Утилиты цвета и контраста (1-в-1 из 13_1.html) ---------- */
+
+      function sanitizeText(value, maxLen) {
+        return String(value || '')
+          .replace(/[\u0000-\u001F\u007F]/g, '')
+          .trim()
+          .slice(0, maxLen || 120);
+      }
+
+      function normalizeHexColor(value) {
+        const raw = String(value || '').trim().replace(/^#/, '');
+        if (/^[0-9a-fA-F]{3}$/.test(raw)) {
+          return ('#' + raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2]).toUpperCase();
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(raw)) return ('#' + raw).toUpperCase();
+        return '';
+      }
+
+      function hexToRgb(hex) {
+        const norm = normalizeHexColor(hex);
+        if (!norm) return null;
+        return {
+          r: parseInt(norm.slice(1, 3), 16),
+          g: parseInt(norm.slice(3, 5), 16),
+          b: parseInt(norm.slice(5, 7), 16)
+        };
+      }
+
+      function rgbToHex(rgb) {
+        const c = function (n) { return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0'); };
+        return ('#' + c(rgb.r) + c(rgb.g) + c(rgb.b)).toUpperCase();
+      }
+
+      function getRelativeLuminance(rgb) {
+        const toLinear = function (channel) {
+          const s = channel / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * toLinear(rgb.r) + 0.7152 * toLinear(rgb.g) + 0.0722 * toLinear(rgb.b);
+      }
+
+      function getContrastRatio(l1, l2) {
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
+      function mixRgb(a, b, t) {
+        return { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t };
+      }
+
+      function computeAccentTokens(baseTheme, accentHex) {
+        const norm = normalizeHexColor(accentHex);
+        const rgb = hexToRgb(norm);
+        if (!norm || !rgb) return null;
+
+        const bgRgb = hexToRgb(baseTheme.bg) || { r: 14, g: 16, b: 18 };
+        const surfRgb = hexToRgb(baseTheme.surface) || bgRgb;
+        const altRgb = hexToRgb(baseTheme.surfaceAlt) || surfRgb;
+        const softAlpha = 0.16;
+        const bgLuminances = [
+          getRelativeLuminance(bgRgb),
+          getRelativeLuminance(surfRgb),
+          getRelativeLuminance(altRgb),
+          getRelativeLuminance(mixRgb(surfRgb, rgb, softAlpha))
+        ];
+
+        const minContrastFor = function (candidateRgb) {
+          const candLum = getRelativeLuminance(candidateRgb);
+          return bgLuminances.reduce(function (minVal, bgLum) {
+            return Math.min(minVal, getContrastRatio(candLum, bgLum));
+          }, Infinity);
+        };
+
+        let textRgb = rgb;
+        if (minContrastFor(textRgb) < MIN_CONTRAST) {
+          const targetRgb = { r: 255, g: 255, b: 255 };
+          for (let step = 1; step <= 40; step++) {
+            const candidate = mixRgb(rgb, targetRgb, step / 40);
+            if (minContrastFor(candidate) >= MIN_CONTRAST + 0.05) {
+              textRgb = candidate;
+              break;
+            }
+          }
+        }
+
+        const accLum = getRelativeLuminance(rgb);
+        const darkContrast = getContrastRatio(accLum, getRelativeLuminance({ r: 14, g: 16, b: 18 }));
+        const lightContrast = getContrastRatio(accLum, 1.0);
+
+        return {
+          accent: norm,
+          accentText: rgbToHex(textRgb),
+          accentContrast: darkContrast >= lightContrast ? '#0E1012' : '#FFFFFF',
+          accentSoft: 'rgba(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ', ' + softAlpha + ')'
+        };
+      }
+
+      /* Генератор 4 гармоничных градиентных плашек под цвет бренда из 13_1.html */
+      function computeItemThumbTokens(baseTheme, accentHex) {
+        const norm = normalizeHexColor(accentHex);
+        const accRgb = hexToRgb(norm);
+        if (!norm || !accRgb) return null;
+
+        const whiteRgb = { r: 255, g: 255, b: 255 };
+        const darkRgb = { r: 14, g: 16, b: 18 };
+        const bgRgb = hexToRgb(baseTheme.bg) || darkRgb;
+        const surfaceRgb = hexToRgb(baseTheme.surface) || bgRgb;
+        const baseAnchor = mixRgb(bgRgb, surfaceRgb, 0.55);
+        const accLum = getRelativeLuminance(accRgb);
+        const brightScale = accLum > 0.55 ? 0.68 : 1;
+
+        const variants = [
+          { s: 0.14, e: 0.44, fgT: 0.62, tilt: 0 },
+          { s: 0.22, e: 0.52, fgT: 0.68, tilt: 0.06 },
+          { s: 0.10, e: 0.36, fgT: 0.58, tilt: -0.05 },
+          { s: 0.18, e: 0.40, fgT: 0.72, tilt: 0.08 }
+        ];
+
+        return variants.map(function (v) {
+          const startMix = Math.max(0.05, Math.min(0.85, v.s * brightScale));
+          const endMix = Math.max(startMix + 0.08, Math.min(0.92, v.e * brightScale));
+          const baseStart = v.tilt > 0
+            ? mixRgb(baseAnchor, whiteRgb, v.tilt * 0.25)
+            : (v.tilt < 0 ? mixRgb(baseAnchor, darkRgb, Math.abs(v.tilt)) : baseAnchor);
+          const startRgb = mixRgb(baseStart, accRgb, startMix);
+          const endRgb = mixRgb(baseAnchor, accRgb, endMix);
+          const lumStart = getRelativeLuminance(startRgb);
+          const lumEnd = getRelativeLuminance(endRgb);
+
+          let fgRgb = mixRgb(accRgb, whiteRgb, v.fgT);
+          const minRatioFor = function (rgb) {
+            const fgLum = getRelativeLuminance(rgb);
+            return Math.min(getContrastRatio(fgLum, lumStart), getContrastRatio(fgLum, lumEnd));
+          };
+
+          if (minRatioFor(fgRgb) < MIN_CONTRAST) {
+            const initialFg = fgRgb;
+            for (let step = 1; step <= 40; step++) {
+              const candidate = mixRgb(initialFg, whiteRgb, step / 40);
+              if (minRatioFor(candidate) >= 4.55) {
+                fgRgb = candidate;
+                break;
+              }
+            }
+          }
+
+          return {
+            bg: 'linear-gradient(135deg, ' + rgbToHex(startRgb) + ' 0%, ' + rgbToHex(endRgb) + ' 100%)',
+            fg: rgbToHex(fgRgb)
+          };
+        });
+      }
+
+      function applyTheme() {
+        const root = document.documentElement;
+        const accentTokens = computeAccentTokens(BASE_THEME, APP_CONFIG.accent);
+        const thumbTokens = computeItemThumbTokens(BASE_THEME, APP_CONFIG.accent);
+
+        if (accentTokens) {
+          root.style.setProperty('--accent', accentTokens.accent);
+          root.style.setProperty('--accent-text', accentTokens.accentText);
+          root.style.setProperty('--accent-contrast', accentTokens.accentContrast);
+          root.style.setProperty('--accent-soft', accentTokens.accentSoft);
+        }
+        if (thumbTokens) {
+          for (let i = 0; i < 4; i++) {
+            root.style.setProperty('--thumb-bg-' + i, thumbTokens[i].bg);
+            root.style.setProperty('--thumb-fg-' + i, thumbTokens[i].fg);
+          }
+        }
+        const meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', BASE_THEME.bg);
+        document.title = APP_CONFIG.businessName;
+      }
+
+      function sanitizeGradient(value) {
+        return GRADIENT_RE.test(String(value || '').trim())
+          ? String(value).trim()
+          : 'linear-gradient(135deg, #2A2E35 0%, #444B55 100%)';
+      }
+
+      function sanitizeHexColor(value) {
+        return HEX_COLOR_RE.test(String(value || '').trim()) ? String(value).trim() : '#FFFFFF';
+      }
+
+      function sanitizeImageUrl(value) {
+        const raw = String(value || '').trim();
+        if (!raw || /[\u0000-\u001F\u007F\\]/.test(raw)) return '';
+        if (/^https?:\/\//i.test(raw)) {
+          try {
+            const parsed = new URL(raw);
+            return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+          } catch (err) { return ''; }
+        }
+        if (raw.startsWith('./') || (raw.startsWith('/') && !raw.startsWith('//'))) return raw;
+        return '';
+      }
+
+      function sanitizeTelHref(phone) {
+        const cleaned = String(phone || '').trim().replace(/(?!^\+)[^\d]/g, '');
+        return cleaned.replace(/\D/g, '').length >= 6 ? cleaned : '';
+      }
+
+      function getItemVariantIndex(itemId) {
+        const idx = state.items.findIndex(function (it) { return it.id === itemId; });
+        return (idx >= 0 ? idx : 0) % 4;
+      }
+
+      function buildThumbStyleAttr(item, idx) {
+        const variant = ((Number(idx) || 0) % 4 + 4) % 4;
+        const baseBg = sanitizeGradient(item && item.gradient);
+        const baseFg = sanitizeHexColor(item && item.iconColor);
+        return '--base-bg:' + baseBg + ';--base-fg:' + baseFg + ';background:var(--thumb-bg-' + variant + ', var(--base-bg));color:var(--thumb-fg-' + variant + ', var(--base-fg))';
+      }
+
+      function escapeHtml(text) {
+        return String(text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatPrice(value) {
+        const num = Math.round(Number(String(value || 0).replace(/[^\d.-]/g, '')) || 0);
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+      }
+
+      function getCleanApiBaseUrl() {
+        return String(APP_CONFIG.apiBaseUrl || '').trim().replace(/\/$/, '');
+      }
+
+      function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timerId = setTimeout(function () { controller.abort(); }, timeoutMs || REQUEST_TIMEOUT_MS);
+        return fetch(url, Object.assign({}, options || {}, { signal: controller.signal })).finally(function () {
+          clearTimeout(timerId);
+        });
+      }
+
+      /* ---------- Telegram WebApp SDK ---------- */
+
+      function initTelegramWebApp() {
+        try {
+          const tg = window.Telegram && window.Telegram.WebApp;
+          if (!tg) return;
+          state.tg = tg;
+
+          if (typeof tg.ready === 'function') tg.ready();
+          if (typeof tg.expand === 'function') tg.expand();
+
+          try { if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(BASE_THEME.bg); } catch (err) {}
+          try { if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(BASE_THEME.bg); } catch (err) {}
+          try { if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(BASE_THEME.surface); } catch (err) {}
+
+          const firstName = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+          if (firstName && typeof firstName === 'string' && firstName.trim() && !state.clientName) {
+            state.clientName = sanitizeText(firstName, 60);
+          }
+
+          if (tg.viewportStableHeight) {
+            document.documentElement.style.setProperty('--tg-viewport-stable-height', tg.viewportStableHeight + 'px');
+          }
+          if (typeof tg.onEvent === 'function') {
+            tg.onEvent('viewportChanged', function () {
+              if (tg.viewportStableHeight) {
+                document.documentElement.style.setProperty('--tg-viewport-stable-height', tg.viewportStableHeight + 'px');
+              }
+            });
+          }
+        } catch (err) {}
+      }
+
+      function haptic(type, detail) {
+        try {
+          const h = state.tg && state.tg.HapticFeedback;
+          if (!h) return;
+          if (type === 'selection' && typeof h.selectionChanged === 'function') h.selectionChanged();
+          else if (type === 'impact' && typeof h.impactOccurred === 'function') h.impactOccurred(detail || 'light');
+          else if (type === 'notification' && typeof h.notificationOccurred === 'function') h.notificationOccurred(detail || 'success');
+        } catch (err) {}
+      }
+
+      /* ---------- Даты, часы работы и доступность слотов ---------- */
+
+      function getLocalDateKey(refDate) {
+        const d = refDate || new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function getDateOptions(refDate) {
+        const labels = ['Сегодня', 'Завтра', 'Послезавтра'];
+        const now = refDate || new Date();
+        return labels.map(function (label, offset) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+          return {
+            index: offset,
+            label: label,
+            shortDate: d.getDate() + ' ' + RU_MONTHS_SHORT[d.getMonth()],
+            fullLabel: label + ', ' + d.getDate() + ' ' + RU_MONTHS_SHORT[d.getMonth()]
+          };
+        });
+      }
+
+      function formatHour(hourValue) {
+        const h = Math.floor(hourValue);
+        const m = Math.round((hourValue - h) * 60);
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+      }
+
+      function getBusinessStatus(refDate) {
+        const now = refDate || new Date();
+        const range = APP_CONFIG.hoursRange || { open: 10, close: 21 };
+        const currentHour = now.getHours() + now.getMinutes() / 60;
+        const isOpen = currentHour >= range.open && currentHour < range.close;
+        return {
+          isOpen: isOpen,
+          text: isOpen
+            ? 'Открыто до ' + formatHour(range.close)
+            : 'Сейчас закрыто · откроемся в ' + formatHour(range.open)
+        };
+      }
+
+      function isSlotPastForToday(slot, leadTimeMinutes, refDate) {
+        const now = refDate || new Date();
+        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        const lead = Number(leadTimeMinutes) || 0;
+        const matches = String(slot).match(/(\d{1,2}):(\d{2})/g);
+        if (!matches || matches.length === 0) return false;
+        const target = matches[0].split(':');
+        return (Number(target[0]) * 60 + Number(target[1])) - lead <= nowMinutes;
+      }
+
+      function parseItemDurationMinutes(meta) {
+        const str = String(meta || '').toLowerCase().replace(/,/g, '.');
+        const hourMatch = str.match(/(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*ч(?:ас|\.)?/);
+        if (hourMatch) {
+          const val = hourMatch[2] ? parseFloat(hourMatch[2]) : parseFloat(hourMatch[1]);
+          return isFinite(val) ? Math.round(val * 60) : 0;
+        }
+        const minMatch = str.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*мин/);
+        if (minMatch) {
+          const val = minMatch[2] ? parseInt(minMatch[2], 10) : parseInt(minMatch[1], 10);
+          return isFinite(val) ? val : 0;
+        }
+        return 0;
+      }
+
+      function doesSlotExceedClosing(slot, durationMinutes, hoursRange) {
+        if (!(durationMinutes > 120)) return false;
+        const closeHour = (hoursRange && typeof hoursRange.close === 'number') ? hoursRange.close : 21;
+        const match = String(slot).match(/(\d{1,2}):(\d{2})/);
+        if (!match) return false;
+        return (Number(match[1]) * 60 + Number(match[2])) + durationMinutes > Math.round(closeHour * 60);
+      }
+
+      function getSelectedItem() {
+        return state.items.find(function (i) { return i.id === state.selectedItemId; }) || state.items[0] || FALLBACK_ITEMS[0];
+      }
+
+      function getSlotStates(dateIndex, refDate) {
+        const rawSlots = APP_CONFIG.slots || ['10:00', '12:30', '15:00', '17:30', '19:00'];
+        const now = refDate || new Date();
+        const selected = getSelectedItem();
+        const durationMinutes = selected ? parseItemDurationMinutes(selected.meta) : 0;
+        return rawSlots.map(function (slot) {
+          const past = dateIndex === 0 ? isSlotPastForToday(slot, APP_CONFIG.leadTimeMinutes, now) : false;
+          const exceedsClosing = doesSlotExceedClosing(slot, durationMinutes, APP_CONFIG.hoursRange);
+          return {
+            value: slot,
+            disabled: past || exceedsClosing,
+            reason: exceedsClosing ? 'closing' : (past ? 'past' : '')
+          };
+        });
+      }
+
+      function computeAvailabilityState(refDate) {
+        const now = refDate || new Date();
+        const todayHasAvailable = getSlotStates(0, now).some(function (s) { return !s.disabled; });
+        let nextDateIndex = state.dateIndex;
+        if (!todayHasAvailable && nextDateIndex === 0) nextDateIndex = 1;
+        else if (todayHasAvailable && !state.userPickedDate && nextDateIndex !== 0) nextDateIndex = 0;
+
+        const slotStates = getSlotStates(nextDateIndex, now);
+        const selectedStillValid = slotStates.some(function (s) { return s.value === state.timeSlot && !s.disabled; });
+        const nextTimeSlot = selectedStillValid
+          ? state.timeSlot
+          : ((slotStates.find(function (s) { return !s.disabled; }) || {}).value || '');
+        const hasClosingBlock = slotStates.some(function (s) { return s.reason === 'closing'; });
+        const signature = [
+          getLocalDateKey(now),
+          state.selectedItemId || '',
+          nextDateIndex,
+          todayHasAvailable ? 1 : 0,
+          nextTimeSlot,
+          slotStates.map(function (s) { return s.value + ':' + (s.disabled ? '0' : '1') + ':' + (s.reason || ''); }).join(',')
+        ].join('|');
+
+        return {
+          todayHasAvailable: todayHasAvailable,
+          nextDateIndex: nextDateIndex,
+          slotStates: slotStates,
+          nextTimeSlot: nextTimeSlot,
+          hasClosingBlock: hasClosingBlock,
+          signature: signature
+        };
+      }
+
+      function getSlotsHintText(availability) {
+        if (!availability.todayHasAvailable) return 'На сегодня подходящих слотов не осталось, выбрали ближайший день.';
+        if (availability.hasClosingBlock) {
+          const item = getSelectedItem();
+          const closeStr = formatHour((APP_CONFIG.hoursRange && APP_CONFIG.hoursRange.close) || 21);
+          return 'Вечерние слоты недоступны: услуга (' + item.meta + ') должна завершиться до ' + closeStr + '.';
+        }
+        return '';
+      }
+
+      function syncDateAndSlotAvailability(refDate) {
+        const avail = computeAvailabilityState(refDate);
+        state.dateIndex = avail.nextDateIndex;
+        state.timeSlot = avail.nextTimeSlot;
+        state.lastAvailSig = avail.signature;
+        return avail;
+      }
+
+      /* ---------- Маска и валидация российского телефона (1-в-1 из 13_1.html) ---------- */
+
+      function buildRuPhone(digits, digitsBeforeCursor) {
+        let clean = digits;
+        let before = digitsBeforeCursor;
+        if (clean.startsWith('8')) clean = '7' + clean.slice(1);
+        else if (clean.startsWith('9')) { clean = '7' + clean; before += 1; }
+        clean = clean.slice(0, 11);
+        before = Math.max(0, Math.min(before, clean.length));
+
+        let value = '+7';
+        if (clean.length > 1) value += ' (' + clean.slice(1, 4);
+        if (clean.length > 4) value += ') ' + clean.slice(4, 7);
+        if (clean.length > 7) value += '-' + clean.slice(7, 9);
+        if (clean.length > 9) value += '-' + clean.slice(9, 11);
+
+        let cursor = value.length;
+        if (before === 0) {
+          cursor = 0;
+        } else {
+          let seen = 0;
+          for (let i = 0; i < value.length; i++) {
+            if (/\d/.test(value[i])) {
+              seen += 1;
+              if (seen === before) { cursor = i + 1; break; }
+            }
+          }
+        }
+        return { value: value, cursor: cursor };
+      }
+
+      function getPhonePrefixError(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed || trimmed === '+') return '';
+        const digits = trimmed.replace(/\D/g, '');
+        if (trimmed.startsWith('+') && !/^\+\s*7/.test(trimmed)) return 'Поддерживаются только номера РФ (+7 и 10 цифр).';
+        if (digits.length > 0 && !/^[789]/.test(digits)) return 'Поддерживаются только номера РФ (+7 и 10 цифр).';
+        if (digits.startsWith('9') && digits.length > 10) return 'Поддерживаются только номера РФ (+7 и 10 цифр).';
+        if (digits.length > 11) return 'Поддерживаются только номера РФ (+7 и 10 цифр).';
+        return '';
+      }
+
+      function formatPhoneValue(raw, prevValue, selectionStart, inputType) {
+        const prev = typeof prevValue === 'string' ? prevValue : '';
+        const workingRaw = String(raw || '');
+        const hasCursor = typeof selectionStart === 'number';
+        const cursorPos = hasCursor ? selectionStart : workingRaw.length;
+        const rawDigits = workingRaw.replace(/\D/g, '');
+        const prevDigits = prev.replace(/\D/g, '');
+
+        if (!workingRaw) return { value: '', cursor: 0 };
+
+        if (
+          prevDigits.length === 11 &&
+          prevDigits.startsWith('7') &&
+          rawDigits.length === 12 &&
+          cursorPos <= 2 &&
+          (rawDigits === '8' + prevDigits || rawDigits === '7' + prevDigits)
+        ) {
+          return { value: prev, cursor: 2 };
+        }
+
+        if (prev && workingRaw.length < prev.length && rawDigits === prevDigits && hasCursor) {
+          const digitsBeforeDel = workingRaw.slice(0, cursorPos).replace(/\D/g, '').length;
+          if (inputType === 'deleteContentForward') {
+            if (digitsBeforeDel < rawDigits.length) {
+              const arr = rawDigits.split('');
+              arr.splice(digitsBeforeDel, 1);
+              return buildRuPhone(arr.join(''), digitsBeforeDel);
+            }
+          } else {
+            if (digitsBeforeDel <= 1) {
+              if (rawDigits.length > 1) return { value: prev, cursor: Math.min(2, prev.length) };
+              return { value: '', cursor: 0 };
+            }
+            const arr = rawDigits.split('');
+            arr.splice(digitsBeforeDel - 1, 1);
+            return buildRuPhone(arr.join(''), digitsBeforeDel - 1);
+          }
+        }
+
+        const lead = workingRaw.trimStart();
+        if (lead.startsWith('+') && lead !== '+' && !/^\+\s*7/.test(lead)) return { value: workingRaw, cursor: cursorPos };
+        if (rawDigits.length === 0) return lead === '+' ? { value: '+', cursor: 1 } : { value: '', cursor: 0 };
+        if (!/^[789]/.test(rawDigits)) return { value: workingRaw, cursor: cursorPos };
+        if (rawDigits.startsWith('9') && rawDigits.length > 10) return { value: workingRaw, cursor: cursorPos };
+        if (rawDigits.length > 11) return { value: workingRaw, cursor: cursorPos };
+
+        return buildRuPhone(rawDigits, workingRaw.slice(0, cursorPos).replace(/\D/g, '').length);
+      }
+
+      function validatePhone(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed || trimmed === '+') return 'Введите полный номер телефона (+7 и 10 цифр).';
+        const prefixErr = getPhonePrefixError(trimmed);
+        if (prefixErr) return prefixErr;
+        const digits = trimmed.replace(/\D/g, '');
+        if (!/^[78]/.test(digits)) return 'Поддерживаются только номера РФ (+7 и 10 цифр).';
+        if (digits.length !== 11) return 'Введите полный номер телефона (+7 и 10 цифр).';
+        return '';
+      }
+
+      /* ---------- Буфер обмена и Toast ---------- */
+
+      function openCopyFallbackModal(text, triggerEl) {
+        const input = document.getElementById('copyFallbackInput');
+        if (input) input.value = text;
+        openModal('copyFallbackModal', triggerEl || document.activeElement, 'copyFallbackInput');
+      }
+
+      function fallbackCopyText(text, successMsg, triggerEl) {
+        let ok = false;
+        let ta = null;
+        try {
+          ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ok = Boolean(document.execCommand('copy'));
+        } catch (err) {
+          ok = false;
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        }
+        if (ok) showToast(successMsg || 'Скопировано');
+        else openCopyFallbackModal(text, triggerEl);
+      }
+
+      function copyToClipboard(text, successMsg, triggerEl) {
+        if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg || 'Скопировано');
+          }).catch(function () {
+            fallbackCopyText(text, successMsg, triggerEl);
+          });
+          return;
+        }
+        fallbackCopyText(text, successMsg, triggerEl);
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('is-visible'); }, 2600);
+      }
+
+      function scrollTop() {
+        const scroller = document.getElementById('appScroll');
+        if (!scroller) return;
+        try { scroller.scrollTo({ top: 0, behavior: 'auto' }); } catch (err) { scroller.scrollTop = 0; }
+      }
+
+      function bindImageFallbacks(scopeEl) {
+        const root = scopeEl || document;
+        root.querySelectorAll('img[data-fallback-img="true"]').forEach(function (img) {
+          const showFallback = function () {
+            img.hidden = true;
+            const parent = img.parentElement;
+            const icon = parent ? parent.querySelector('.item-icon') : null;
+            if (icon) icon.hidden = false;
+            if (parent && parent.classList.contains('item-visual')) parent.setAttribute('aria-hidden', 'true');
+          };
+          if (img.complete && img.naturalWidth === 0) { showFallback(); return; }
+          img.addEventListener('error', showFallback, { once: true });
+        });
+      }
+
+      /* ---------- Загрузка каталога (с поддержкой GET /api/catalog) ---------- */
+
+      function normalizeItem(raw, idx) {
+        if (!raw || typeof raw !== 'object') return null;
+        if (raw.active === false || raw.is_active === false || raw.enabled === false) return null;
+        const ref = FALLBACK_ITEMS[idx % FALLBACK_ITEMS.length];
+        const fallbackIcon = inferBarberIcon(raw.name || raw.title || '', ref.icon);
+        return {
+          id: raw.id != null ? String(raw.id) : 'srv-' + idx,
+          name: sanitizeText(raw.name || raw.title || 'Услуга', 80),
+          category: sanitizeText(raw.category || '', 40),
+          description: sanitizeText(raw.description || '', 220),
+          meta: sanitizeText(raw.meta || '', 40),
+          price: Math.max(0, Math.round(Number(String(raw.price || 0).replace(/[^\d.-]/g, '')) || 0)),
+          image: sanitizeImageUrl(raw.image || raw.photo || ''),
+          icon: ICONS[raw.icon] ? raw.icon : fallbackIcon,
+          gradient: ref.gradient,
+          iconColor: ref.iconColor
+        };
+      }
+
+      function inferBarberIcon(name, fallback) {
+        const lower = String(name || '').toLowerCase();
+        if (lower.includes('комбо') || lower.includes('+')) return 'combo';
+        if (lower.includes('бород') || lower.includes('брит')) return 'beard';
+        if (lower.includes('детск') || lower.includes('сын')) return 'kid';
+        if (lower.includes('стрижк')) return 'scissors';
+        return ICONS[fallback] ? fallback : 'spark';
+      }
+
+      function loadCatalog() {
+        state.items = FALLBACK_ITEMS.map(function (it) { return Object.assign({}, it); });
+        if (!state.selectedItemId && state.items.length) state.selectedItemId = state.items[0].id;
+
+        const baseUrl = getCleanApiBaseUrl();
+        if (!baseUrl) return;
+
+        fetchWithTimeout(baseUrl + '/api/catalog', {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        }).then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        }).then(function (data) {
+          if (!data || data.ok !== true || !Array.isArray(data.items) || !data.items.length) return;
+          const normalized = data.items.map(normalizeItem).filter(Boolean);
+          if (!normalized.length) return;
+          state.items = normalized;
+          if (!state.items.some(function (i) { return i.id === state.selectedItemId; })) {
+            state.selectedItemId = state.items[0].id;
+          }
+          if (state.activeTab === 'catalog' || state.activeTab === 'form') {
+            render(false);
+          }
+        }).catch(function () {
+          showToast('Показан базовый прайс — нет связи с сервером');
+        });
+      }
+
+      /* ---------- Обновление шапки и навигации ---------- */
+
+      function updateStatusHeader() {
+        const status = getBusinessStatus();
+        const statusEl = document.getElementById('brandStatus');
+        const statusTextEl = document.getElementById('brandStatusText');
+        if (!statusEl || !statusTextEl) return;
+        statusEl.classList.toggle('is-open', status.isOpen);
+        statusEl.classList.toggle('is-closed', !status.isOpen);
+        statusTextEl.textContent = status.text;
+      }
+
+      function updateChrome() {
+        document.getElementById('brandLogo').innerHTML = ICONS.logoBarber;
+        document.getElementById('brandTitle').textContent = APP_CONFIG.businessName;
+        document.getElementById('brandTagline').textContent = APP_CONFIG.tagline;
+        updateStatusHeader();
+        document.querySelectorAll('#bottomNav .nav-btn').forEach(function (btn) {
+          if (btn.dataset.tab === state.activeTab) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        });
+      }
+
+      function buildThumbInnerHtml(item, imgClass, altText, lazy) {
+        const safeImgUrl = sanitizeImageUrl(item.image);
+        const iconSvg = ICONS[item.icon] || ICONS.spark;
+        if (safeImgUrl) {
+          const clsAttr = imgClass ? ' class="' + imgClass + '"' : '';
+          const lazyAttr = lazy ? ' loading="lazy"' : '';
+          return '<img' + clsAttr + ' src="' + escapeHtml(safeImgUrl) + '" alt="' + escapeHtml(altText || '') + '"' + lazyAttr + ' data-fallback-img="true">' +
+            '<span class="item-icon" hidden aria-hidden="true">' + iconSvg + '</span>';
+        }
+        return '<span class="item-icon" aria-hidden="true">' + iconSvg + '</span>';
+      }
+
+      /* ---------- Экран 1: Прайс (1-в-1 карточки из 13_1.html) ---------- */
+
+      function getCatalogCategories() {
+        const seen = {};
+        const cats = [];
+        state.items.forEach(function (item) {
+          const c = sanitizeText(item.category, 40);
+          if (c && !seen[c]) { seen[c] = true; cats.push(c); }
+        });
+        return cats;
+      }
+
+      function filterCatalogItems() {
+        const q = String(state.catalogSearch || '').trim().toLowerCase();
+        const cat = state.catalogCategory || 'all';
+        return state.items.filter(function (item) {
+          if (cat !== 'all' && sanitizeText(item.category, 40) !== cat) return false;
+          if (q) {
+            const hay = (item.name + ' ' + item.description + ' ' + (item.category || '') + ' ' + item.meta).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function buildCatalogItemsHtml(itemsList) {
+        if (!itemsList || itemsList.length === 0) {
+          return (
+            '<div class="catalog-empty">' +
+              '<p>Ничего не найдено по вашему запросу.</p>' +
+              '<button type="button" class="info-action" id="catalogResetFilterBtn">Сбросить фильтр</button>' +
+            '</div>'
+          );
+        }
+        return itemsList.map(function (item) {
+          const hasImage = Boolean(sanitizeImageUrl(item.image));
+          const metaLine = item.meta
+            ? (state.items.length > 5 && item.category ? item.category + ' · ' + item.meta : item.meta)
+            : (item.category || '');
+          return (
+            '<article class="catalog-item" data-card-item="' + escapeHtml(item.id) + '">' +
+              '<div class="item-visual" style="' + buildThumbStyleAttr(item, getItemVariantIndex(item.id)) + '"' + (hasImage ? '' : ' aria-hidden="true"') + '>' +
+                buildThumbInnerHtml(item, 'item-img', item.name, true) +
+              '</div>' +
+              '<div class="item-body">' +
+                '<h3 class="item-name">' + escapeHtml(item.name) + '</h3>' +
+                (item.description ? '<p class="item-desc">' + escapeHtml(item.description) + '</p>' : '') +
+                (metaLine ? '<p class="item-meta tabular">' + escapeHtml(metaLine) + '</p>' : '') +
+                '<div class="item-footer">' +
+                  '<span class="item-price tabular">' + formatPrice(item.price) + '</span>' +
+                  '<button type="button" class="btn-select" data-pick-item="' + escapeHtml(item.id) + '">Выбрать</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function updateCatalogFilteredList() {
+        const listEl = document.getElementById('catalogListContainer');
+        const metaEl = document.getElementById('catalogCountMeta');
+        const clearBtn = document.getElementById('catalogSearchClear');
+        if (!listEl) return;
+        const filtered = filterCatalogItems();
+        const isFiltered = filtered.length !== state.items.length || Boolean(state.catalogSearch.trim()) || state.catalogCategory !== 'all';
+        listEl.innerHTML = buildCatalogItemsHtml(filtered);
+        if (metaEl) metaEl.textContent = isFiltered ? filtered.length + ' из ' + state.items.length + ' поз.' : state.items.length + ' поз.';
+        if (clearBtn) clearBtn.hidden = !state.catalogSearch;
+        bindImageFallbacks(listEl);
+        bindCatalogCardEvents(listEl);
+
+        const resetBtn = document.getElementById('catalogResetFilterBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            state.catalogSearch = '';
+            state.catalogCategory = 'all';
+            const input = document.getElementById('catalogSearchInput');
+            if (input) input.value = '';
+            document.querySelectorAll('#catalogCategoryChips .cat-chip').forEach(function (chip) {
+              chip.setAttribute('aria-checked', chip.dataset.cat === 'all' ? 'true' : 'false');
+            });
+            updateCatalogFilteredList();
+            if (input) input.focus({ preventScroll: true });
+          });
+        }
+      }
+
+      function renderCatalogScreen() {
+        const isLarge = state.items.length > 5;
+        const categories = isLarge ? getCatalogCategories() : [];
+        if (!isLarge || (state.catalogCategory !== 'all' && categories.indexOf(state.catalogCategory) === -1)) {
+          state.catalogCategory = 'all';
+        }
+        if (!isLarge) state.catalogSearch = '';
+
+        const filtered = isLarge ? filterCatalogItems() : state.items;
+        const isFiltered = isLarge && (filtered.length !== state.items.length || Boolean(state.catalogSearch.trim()) || state.catalogCategory !== 'all');
+        const countText = isFiltered ? filtered.length + ' из ' + state.items.length + ' поз.' : state.items.length + ' поз.';
+
+        let controlsHtml = '';
+        if (isLarge) {
+          const chipsList = [{ key: 'all', label: 'Все' }].concat(categories.map(function (c) { return { key: c, label: c }; }));
+          const chipsHtml = chipsList.length > 1
+            ? (
+              '<div class="category-chips" id="catalogCategoryChips" role="radiogroup" aria-label="Фильтр по категориям">' +
+                chipsList.map(function (ch) {
+                  return '<button type="button" class="cat-chip" role="radio" data-cat="' + escapeHtml(ch.key) + '" aria-checked="' + (state.catalogCategory === ch.key ? 'true' : 'false') + '">' + escapeHtml(ch.label) + '</button>';
+                }).join('') +
+              '</div>'
+            )
+            : '';
+          controlsHtml =
+            '<div class="catalog-controls">' +
+              '<div class="catalog-search-wrap">' +
+                '<input type="search" id="catalogSearchInput" class="control-input catalog-search-input" maxlength="80" placeholder="Поиск по услугам и категориям..." value="' + escapeHtml(state.catalogSearch) + '" aria-label="Поиск по каталогу">' +
+                '<button type="button" class="catalog-search-clear" id="catalogSearchClear" aria-label="Очистить поиск"' + (state.catalogSearch ? '' : ' hidden') + '>' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
+                '</button>' +
+              '</div>' +
+              chipsHtml +
+            '</div>';
+        }
+
+        return (
+          '<div class="section-head">' +
+            '<h2 class="section-title">Услуги и цены</h2>' +
+            '<span class="section-meta tabular" id="catalogCountMeta">' + escapeHtml(countText) + '</span>' +
+          '</div>' +
+          controlsHtml +
+          '<div class="catalog-list" id="catalogListContainer">' + buildCatalogItemsHtml(filtered) + '</div>' +
+          (APP_CONFIG.catalogNote ? '<p class="catalog-note">' + escapeHtml(APP_CONFIG.catalogNote) + '</p>' : '')
+        );
+      }
+
+      /* ---------- Экран 2: Запись к мастеру (1-в-1 из 13_1.html) ---------- */
+
+      function buildDateButtonsHtml(dateOptions, todayHasAvailable) {
+        return dateOptions.map(function (d) {
+          const isDisabled = d.index === 0 && !todayHasAvailable;
+          const checked = !isDisabled && d.index === state.dateIndex ? 'true' : 'false';
+          return (
+            '<button type="button" class="seg-btn" role="radio" aria-checked="' + checked + '" data-date="' + d.index + '"' + (isDisabled ? ' disabled' : '') + '>' +
+              '<span>' + escapeHtml(d.label) + '</span>' +
+              '<span class="seg-sub tabular">' + escapeHtml(isDisabled ? 'Нет слотов' : d.shortDate) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function buildSlotButtonsHtml(slotStates) {
+        return slotStates.map(function (s) {
+          const checked = !s.disabled && s.value === state.timeSlot ? 'true' : 'false';
+          return (
+            '<button type="button" class="slot-btn tabular" role="radio" aria-checked="' + checked + '" data-slot="' + escapeHtml(s.value) + '"' + (s.disabled ? ' disabled' : '') + '>' +
+              escapeHtml(s.value) +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderFormScreen() {
+        const now = new Date();
+        const dateOptions = getDateOptions(now);
+        const availability = syncDateAndSlotAvailability(now);
+        const selected = getSelectedItem();
+        const masters = Array.isArray(APP_CONFIG.masters) ? APP_CONFIG.masters.filter(Boolean) : [];
+        if (masters.length && masters.indexOf(state.selectorValue) === -1) {
+          state.selectorValue = masters[0];
+        }
+        const colsClass = masters.length === 3 ? 'segmented cols-3' : 'segmented';
+        const slotsHintText = getSlotsHintText(availability);
+        const subMeta = [selected.meta, formatPrice(selected.price)].filter(Boolean).join(' · ');
+
+        const mastersHtml = masters.length
+          ? (
+            '<div class="form-group">' +
+              '<span class="field-label">Мастер</span>' +
+              '<div class="' + colsClass + '" role="radiogroup" aria-label="Выбор мастера">' +
+                masters.map(function (opt) {
+                  return '<button type="button" class="seg-btn" role="radio" aria-checked="' + (opt === state.selectorValue ? 'true' : 'false') + '" data-selector="' + escapeHtml(opt) + '">' + escapeHtml(opt) + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          )
+          : '';
+
+        return (
+          '<div class="section-head"><h2 class="section-title">Запись к мастеру</h2></div>' +
+          '<form id="orderForm" novalidate>' +
+            '<div class="form-surface">' +
+              '<div class="form-group">' +
+                '<span class="field-label" id="itemPickerLabel">Выберите услугу</span>' +
+                '<button type="button" class="item-picker-trigger" id="itemPickerTrigger" aria-labelledby="itemPickerLabel itemPickerTriggerName" aria-haspopup="dialog" aria-controls="itemPickerModal" aria-expanded="false">' +
+                  '<span class="item-picker-thumb" style="' + buildThumbStyleAttr(selected, getItemVariantIndex(selected.id)) + '" aria-hidden="true">' +
+                    buildThumbInnerHtml(selected, '', '', false) +
+                  '</span>' +
+                  '<span class="item-picker-text">' +
+                    '<span class="item-picker-name" id="itemPickerTriggerName">' + escapeHtml(selected.name) + '</span>' +
+                    '<span class="item-picker-sub tabular">' + escapeHtml(subMeta) + '</span>' +
+                  '</span>' +
+                  '<svg class="item-picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+                '</button>' +
+                '<div class="selected-detail" id="selectedDetail">' +
+                  '<span class="tabular" id="selectedDetailMeta">' + escapeHtml(selected.meta) + '</span>' +
+                  '<strong class="tabular" id="selectedDetailPrice">' + formatPrice(selected.price) + '</strong>' +
+                '</div>' +
+              '</div>' +
+
+              mastersHtml +
+
+              '<div class="form-group">' +
+                '<div class="conditional-block is-first">' +
+                  '<label class="field-label-plain" for="inputExtra">Комментарий к записи (необязательно)</label>' +
+                  '<textarea id="inputExtra" class="control-textarea" maxlength="300" placeholder="Например, пожелания по длине или фейду">' + escapeHtml(state.extraValue) + '</textarea>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="form-group">' +
+                '<span class="field-label">Дата и время</span>' +
+                '<div class="segmented cols-3" id="dateGroup" role="radiogroup" aria-label="Выбор даты">' + buildDateButtonsHtml(dateOptions, availability.todayHasAvailable) + '</div>' +
+                '<div class="slots-grid" id="slotsGrid" role="radiogroup" aria-label="Выбор времени">' + buildSlotButtonsHtml(availability.slotStates) + '</div>' +
+                '<p class="slots-hint" id="slotsHint"' + (slotsHintText ? '' : ' hidden') + '>' + escapeHtml(slotsHintText) + '</p>' +
+              '</div>' +
+
+              '<div class="form-group">' +
+                '<div class="field-stack">' +
+                  '<div>' +
+                    '<label class="field-label-plain" for="inputName">Ваше имя</label>' +
+                    '<input type="text" id="inputName" class="control-input' + (state.errors.name ? ' is-invalid' : '') + '" maxlength="60" placeholder="Как к вам обращаться" value="' + escapeHtml(state.clientName) + '" autocomplete="name">' +
+                    '<p class="field-error' + (state.errors.name ? ' is-visible' : '') + '" id="errorName">' + escapeHtml(state.errors.name || '') + '</p>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label-plain" for="inputPhone">Телефон</label>' +
+                    '<input type="tel" id="inputPhone" inputmode="tel" maxlength="28" class="control-input tabular' + (state.errors.phone ? ' is-invalid' : '') + '" placeholder="' + escapeHtml(APP_CONFIG.phone) + '" value="' + escapeHtml(state.clientPhone) + '" autocomplete="tel">' +
+                    '<p class="field-error' + (state.errors.phone ? ' is-visible' : '') + '" id="errorPhone">' + escapeHtml(state.errors.phone || '') + '</p>' +
+                  '</div>' +
+                  '<input type="text" id="honeypotInput" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="summary-block">' +
+              '<div class="summary-row"><span id="summaryItemName">' + escapeHtml(selected.name) + '</span><span class="tabular" id="summaryItemPrice">' + formatPrice(selected.price) + '</span></div>' +
+              '<div class="summary-total"><span>Итого</span><span class="summary-total-value tabular" id="totalAmount">' + formatPrice(selected.price) + '</span></div>' +
+              '<div class="consent-block">' +
+                '<label class="consent-label" for="inputConsent">' +
+                  '<input type="checkbox" id="inputConsent" class="consent-checkbox' + (state.errors.consent ? ' is-invalid' : '') + '"' + (state.consentAccepted ? ' checked' : '') + '>' +
+                  '<span>Согласен на обработку персональных данных (<button type="button" class="consent-link" id="privacyPolicyLink" aria-haspopup="dialog" aria-controls="privacyModal">политика конфиденциальности</button>)</span>' +
+                '</label>' +
+                '<p class="field-error' + (state.errors.consent ? ' is-visible' : '') + '" id="errorConsent">' + escapeHtml(state.errors.consent || '') + '</p>' +
+              '</div>' +
+              '<button type="submit" class="btn-primary" id="submitBtn">Подтвердить</button>' +
+              '<p class="form-note">Оплата после визита. Нажимая «Подтвердить», вы передаёте заявку администратору.</p>' +
+            '</div>' +
+          '</form>'
+        );
+      }
+
+      /* ---------- Экран 3: Инфо и частые вопросы (1-в-1 из 13_1.html) ---------- */
+
+      function renderInfoScreen() {
+        const cleanAddress = sanitizeText(APP_CONFIG.address, 160);
+        const telHref = sanitizeTelHref(APP_CONFIG.phone);
+
+        const addressRowHtml = cleanAddress
+          ? (
+            '<div class="info-row">' +
+              '<div class="info-content"><div class="info-label">Адрес</div><div class="info-value">' + escapeHtml(cleanAddress) + '</div></div>' +
+              '<button type="button" class="info-action" data-copy-address>Копировать</button>' +
+            '</div>'
+          )
+          : '';
+
+        const phoneActionHtml = telHref
+          ? '<a class="info-action" href="tel:' + escapeHtml(telHref) + '">Позвонить</a>'
+          : '';
+
+        const faqHtml = (APP_CONFIG.faq || []).map(function (entry, idx) {
+          const panelId = 'faq-panel-' + idx;
+          return (
+            '<div class="faq-item">' +
+              '<button type="button" class="faq-btn" data-faq-toggle aria-expanded="false" aria-controls="' + panelId + '">' +
+                '<span>' + escapeHtml(entry.q) + '</span>' +
+                '<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+              '</button>' +
+              '<div class="faq-panel" id="' + panelId + '">' +
+                '<div class="faq-inner"><p class="faq-answer">' + escapeHtml(entry.a) + '</p></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div class="section-head"><h2 class="section-title">Контакты и условия</h2></div>' +
+          '<div class="info-list">' +
+            addressRowHtml +
+            '<div class="info-row">' +
+              '<div class="info-content"><div class="info-label">Режим работы</div><div class="info-value">' + escapeHtml(APP_CONFIG.hours) + '</div></div>' +
+            '</div>' +
+            '<div class="info-row">' +
+              '<div class="info-content"><div class="info-label">Телефон</div><div class="info-value tabular">' + escapeHtml(APP_CONFIG.phone) + '</div></div>' +
+              phoneActionHtml +
+            '</div>' +
+            '<div class="info-row">' +
+              '<div class="info-content"><div class="info-label">Условия</div><div class="info-value">' + escapeHtml(APP_CONFIG.terms) + '</div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="section-head"><h2 class="section-title">Частые вопросы</h2></div>' +
+          '<div class="faq-list">' + faqHtml + '</div>'
+        );
+      }
+
+      /* ---------- Рендер активного экрана ---------- */
+
+      function render(animate) {
+        applyTheme();
+        updateChrome();
+        const root = document.getElementById('screenRoot');
+        let html = '';
+        if (state.activeTab === 'catalog') html = renderCatalogScreen();
+        else if (state.activeTab === 'form') html = renderFormScreen();
+        else if (state.activeTab === 'info') html = renderInfoScreen();
+
+        if (animate) {
+          root.classList.add('is-entering');
+          root.innerHTML = html;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { root.classList.remove('is-entering'); });
+          });
+        } else {
+          root.innerHTML = html;
+        }
+        bindScreenEvents();
+      }
+
+      /* ---------- Шторка выбора услуги ---------- */
+
+      function updateItemPickerTriggerUI() {
+        const trig = document.getElementById('itemPickerTrigger');
+        if (!trig) return;
+        const selected = getSelectedItem();
+        const thumb = trig.querySelector('.item-picker-thumb');
+        if (thumb) {
+          thumb.setAttribute('style', buildThumbStyleAttr(selected, getItemVariantIndex(selected.id)));
+          thumb.innerHTML = buildThumbInnerHtml(selected, '', '', false);
+          bindImageFallbacks(thumb);
+        }
+        const nameEl = document.getElementById('itemPickerTriggerName');
+        if (nameEl) nameEl.textContent = selected.name;
+        const subEl = trig.querySelector('.item-picker-sub');
+        if (subEl) subEl.textContent = [selected.meta, formatPrice(selected.price)].filter(Boolean).join(' · ');
+      }
+
+      function renderItemPickerSheet() {
+        const container = document.getElementById('itemPickerBody');
+        if (!container) return;
+        const selected = getSelectedItem();
+        const showMetaCat = state.items.length > 5;
+
+        container.innerHTML = state.items.map(function (item, idx) {
+          const isActive = item.id === selected.id;
+          const metaLine = item.meta
+            ? (showMetaCat && item.category ? item.category + ' · ' + item.meta : item.meta)
+            : (item.category || '');
+          return (
+            '<button type="button" class="item-option" role="radio" data-pick-form-item="' + escapeHtml(item.id) + '" aria-checked="' + (isActive ? 'true' : 'false') + '">' +
+              '<span class="item-option-thumb" style="' + buildThumbStyleAttr(item, idx) + '" aria-hidden="true">' +
+                buildThumbInnerHtml(item, '', '', false) +
+              '</span>' +
+              '<span class="item-option-text">' +
+                '<span class="item-option-top">' +
+                  '<span class="item-option-name">' + escapeHtml(item.name) + '</span>' +
+                  '<span class="item-option-price tabular">' + formatPrice(item.price) + '</span>' +
+                '</span>' +
+                (item.description ? '<span class="item-option-desc">' + escapeHtml(item.description) + '</span>' : '') +
+                (metaLine ? '<span class="item-option-meta tabular">' + escapeHtml(metaLine) + '</span>' : '') +
+              '</span>' +
+              '<svg class="picker-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>' +
+            '</button>'
+          );
+        }).join('');
+
+        bindImageFallbacks(container);
+        container.querySelectorAll('[data-pick-form-item]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.selectedItemId = btn.dataset.pickFormItem;
+            haptic('selection');
+            updateItemPickerTriggerUI();
+            updateSelectedItemDetails();
+            refreshDateAndSlotUI();
+            closeActiveModal(true);
+          });
+        });
+      }
+
+      function updateSelectedItemDetails() {
+        const selected = getSelectedItem();
+        const map = {
+          selectedDetailMeta: selected.meta,
+          selectedDetailPrice: formatPrice(selected.price),
+          summaryItemName: selected.name,
+          summaryItemPrice: formatPrice(selected.price),
+          totalAmount: formatPrice(selected.price)
+        };
+        Object.keys(map).forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = map[id];
+        });
+      }
+
+      function setFieldError(inputId, errorId, message) {
+        const inputEl = document.getElementById(inputId);
+        const errorEl = document.getElementById(errorId);
+        const hasError = Boolean(message);
+        if (inputEl) inputEl.classList.toggle('is-invalid', hasError);
+        if (errorEl) {
+          errorEl.textContent = message || '';
+          errorEl.classList.toggle('is-visible', hasError);
+        }
+      }
+
+      function bindSlotButtons() {
+        document.querySelectorAll('[data-slot]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (btn.disabled) return;
+            state.timeSlot = btn.dataset.slot;
+            haptic('selection');
+            document.querySelectorAll('[data-slot]').forEach(function (b) {
+              b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
+            });
+          });
+        });
+      }
+
+      function bindDateButtons() {
+        document.querySelectorAll('[data-date]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (btn.disabled) return;
+            state.userPickedDate = true;
+            state.dateIndex = Number(btn.dataset.date);
+            haptic('selection');
+            refreshDateAndSlotUI('data-date="' + state.dateIndex + '"');
+          });
+        });
+      }
+
+      function refreshDateAndSlotUI(refocusSelector) {
+        const now = new Date();
+        const dateOptions = getDateOptions(now);
+        const availability = syncDateAndSlotAvailability(now);
+        const dateGroup = document.getElementById('dateGroup');
+        const slotsGrid = document.getElementById('slotsGrid');
+        const slotsHint = document.getElementById('slotsHint');
+
+        if (dateGroup) {
+          dateGroup.innerHTML = buildDateButtonsHtml(dateOptions, availability.todayHasAvailable);
+          bindDateButtons();
+        }
+        if (slotsGrid) {
+          slotsGrid.innerHTML = buildSlotButtonsHtml(availability.slotStates);
+          bindSlotButtons();
+        }
+        if (slotsHint) {
+          const hintText = getSlotsHintText(availability);
+          slotsHint.textContent = hintText;
+          slotsHint.hidden = !hintText;
+        }
+        if (refocusSelector) {
+          const target = document.querySelector('[' + refocusSelector + ']:not([disabled])');
+          if (target && typeof target.focus === 'function') {
+            try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+          }
+        }
+      }
+
+      function pickItemAndOpenForm(itemId) {
+        if (!state.items.some(function (i) { return i.id === itemId; })) return;
+        state.selectedItemId = itemId;
+        state.activeTab = 'form';
+        haptic('selection');
+        render(true);
+        scrollTop();
+      }
+
+      function bindCatalogCardEvents(scopeEl) {
+        const root = scopeEl || document;
+        root.querySelectorAll('[data-card-item]').forEach(function (card) {
+          card.addEventListener('click', function (event) {
+            if (event.target.closest('.btn-select')) return;
+            const sel = window.getSelection ? String(window.getSelection()).trim() : '';
+            if (sel.length > 0) return;
+            pickItemAndOpenForm(card.dataset.cardItem);
+          });
+        });
+
+        root.querySelectorAll('[data-pick-item]').forEach(function (btn) {
+          btn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            pickItemAndOpenForm(btn.dataset.pickItem);
+          });
+        });
+      }
+
+      function bindScreenEvents() {
+        const screenRoot = document.getElementById('screenRoot');
+        bindImageFallbacks(screenRoot);
+        bindCatalogCardEvents(screenRoot);
+
+        const catalogSearchInput = document.getElementById('catalogSearchInput');
+        if (catalogSearchInput) {
+          catalogSearchInput.addEventListener('input', function () {
+            state.catalogSearch = catalogSearchInput.value;
+            updateCatalogFilteredList();
+          });
+        }
+
+        const catalogSearchClear = document.getElementById('catalogSearchClear');
+        if (catalogSearchClear) {
+          catalogSearchClear.addEventListener('click', function () {
+            state.catalogSearch = '';
+            if (catalogSearchInput) {
+              catalogSearchInput.value = '';
+              catalogSearchInput.focus({ preventScroll: true });
+            }
+            updateCatalogFilteredList();
+          });
+        }
+
+        document.querySelectorAll('#catalogCategoryChips .cat-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            state.catalogCategory = chip.dataset.cat || 'all';
+            haptic('selection');
+            document.querySelectorAll('#catalogCategoryChips .cat-chip').forEach(function (c) {
+              c.setAttribute('aria-checked', c === chip ? 'true' : 'false');
+            });
+            updateCatalogFilteredList();
+          });
+        });
+
+        document.querySelectorAll('[data-faq-toggle]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            const panel = document.getElementById(btn.getAttribute('aria-controls'));
+            btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+            if (panel) panel.classList.toggle('is-open', !expanded);
+            haptic('selection');
+          });
+        });
+
+        const copyAddrBtn = document.querySelector('[data-copy-address]');
+        if (copyAddrBtn) {
+          copyAddrBtn.addEventListener('click', function () {
+            copyToClipboard(APP_CONFIG.address, 'Адрес скопирован', copyAddrBtn);
+          });
+        }
+
+        const form = document.getElementById('orderForm');
+        if (!form) return;
+
+        const itemPickerTrigger = document.getElementById('itemPickerTrigger');
+        if (itemPickerTrigger) {
+          itemPickerTrigger.addEventListener('click', function () {
+            openModal('itemPickerModal', itemPickerTrigger, 'itemPickerCloseBtn');
+          });
+        }
+
+        const inputConsent = document.getElementById('inputConsent');
+        if (inputConsent) {
+          inputConsent.addEventListener('change', function () {
+            state.consentAccepted = inputConsent.checked;
+            if (state.errors.consent && state.consentAccepted) {
+              delete state.errors.consent;
+              setFieldError('inputConsent', 'errorConsent', '');
+            }
+          });
+        }
+
+        const privacyLink = document.getElementById('privacyPolicyLink');
+        if (privacyLink) {
+          privacyLink.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            openModal('privacyModal', privacyLink, 'privacyModalDoneBtn');
+          });
+        }
+
+        document.querySelectorAll('[data-selector]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.selectorValue = btn.dataset.selector;
+            haptic('selection');
+            document.querySelectorAll('[data-selector]').forEach(function (b) {
+              b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
+            });
+          });
+        });
+
+        bindDateButtons();
+        bindSlotButtons();
+
+        const inputExtra = document.getElementById('inputExtra');
+        if (inputExtra) inputExtra.addEventListener('input', function () { state.extraValue = inputExtra.value; });
+
+        const inputName = document.getElementById('inputName');
+        if (inputName) {
+          inputName.addEventListener('input', function () {
+            state.clientName = inputName.value;
+            if (state.errors.name) { delete state.errors.name; setFieldError('inputName', 'errorName', ''); }
+          });
+        }
+
+        const inputPhone = document.getElementById('inputPhone');
+        if (inputPhone) {
+          const phoneMaxLen = Number(inputPhone.getAttribute('maxlength')) || 28;
+          const applyPhoneFormatted = function (raw, selStart, inputType) {
+            const clippedRaw = String(raw || '').slice(0, phoneMaxLen);
+            const safeStart = typeof selStart === 'number' ? Math.min(selStart, clippedRaw.length) : clippedRaw.length;
+            const formatted = formatPhoneValue(clippedRaw, state.clientPhone, safeStart, inputType);
+            inputPhone.value = formatted.value.slice(0, phoneMaxLen);
+            state.clientPhone = inputPhone.value;
+            try {
+              const pos = Math.min(formatted.cursor, inputPhone.value.length);
+              inputPhone.setSelectionRange(pos, pos);
+            } catch (err) {}
+            const prefixErr = getPhonePrefixError(inputPhone.value);
+            if (prefixErr) { state.errors.phone = prefixErr; setFieldError('inputPhone', 'errorPhone', prefixErr); }
+            else if (state.errors.phone) { delete state.errors.phone; setFieldError('inputPhone', 'errorPhone', ''); }
+          };
+
+          inputPhone.addEventListener('paste', function (event) {
+            const pasted = (event.clipboardData || window.clipboardData)
+              ? (event.clipboardData || window.clipboardData).getData('text')
+              : '';
+            if (!pasted) return;
+            event.preventDefault();
+            const pastedClipped = pasted.trim().slice(0, phoneMaxLen);
+            const pastedDigits = pastedClipped.replace(/\D/g, '');
+            const isFullPhone = !/^\+\s*(?!7)/.test(pastedClipped) &&
+              (pastedDigits.length === 10 || pastedDigits.length === 11) &&
+              /^[789]/.test(pastedDigits);
+            if (isFullPhone) {
+              applyPhoneFormatted(pastedClipped, pastedClipped.length, 'insertFromPaste');
+              return;
+            }
+            const val = inputPhone.value;
+            const start = typeof inputPhone.selectionStart === 'number' ? inputPhone.selectionStart : val.length;
+            const end = typeof inputPhone.selectionEnd === 'number' ? inputPhone.selectionEnd : val.length;
+            const merged = (val.slice(0, start) + pastedClipped + val.slice(end)).replace(/\s+/g, ' ').trim().slice(0, phoneMaxLen);
+            applyPhoneFormatted(merged, merged.length, 'insertFromPaste');
+          });
+
+          inputPhone.addEventListener('keydown', function (event) {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const val = inputPhone.value;
+            const start = inputPhone.selectionStart;
+            const end = inputPhone.selectionEnd;
+            if (typeof start !== 'number' || start !== end) return;
+            const digits = val.replace(/\D/g, '');
+
+            if (digits.length === 11 && digits.startsWith('7') && start <= 2 && (event.key === '8' || event.key === '7')) {
+              event.preventDefault();
+              try { inputPhone.setSelectionRange(2, 2); } catch (err) {}
+              return;
+            }
+            if (!/^\+7/.test(val)) return;
+
+            if (event.key === 'Backspace' && start > 0 && /[\s()\-]/.test(val.charAt(start - 1))) {
+              event.preventDefault();
+              const digitsBefore = val.slice(0, start).replace(/\D/g, '').length;
+              if (digitsBefore <= 1) {
+                if (digits.length > 1) { try { inputPhone.setSelectionRange(2, 2); } catch (err) {} }
+                else {
+                  inputPhone.value = '';
+                  state.clientPhone = '';
+                  if (state.errors.phone) { delete state.errors.phone; setFieldError('inputPhone', 'errorPhone', ''); }
+                }
+                return;
+              }
+              const formatted = buildRuPhone(digits.slice(0, digitsBefore - 1) + digits.slice(digitsBefore), digitsBefore - 1);
+              inputPhone.value = formatted.value;
+              state.clientPhone = formatted.value;
+              try { inputPhone.setSelectionRange(formatted.cursor, formatted.cursor); } catch (err) {}
+              if (state.errors.phone) { delete state.errors.phone; setFieldError('inputPhone', 'errorPhone', ''); }
+            } else if (event.key === 'Delete' && start < val.length && /[\s()\-]/.test(val.charAt(start))) {
+              event.preventDefault();
+              const digitsBefore = val.slice(0, start).replace(/\D/g, '').length;
+              if (digitsBefore < digits.length) {
+                const formatted = buildRuPhone(digits.slice(0, digitsBefore) + digits.slice(digitsBefore + 1), digitsBefore);
+                inputPhone.value = formatted.value;
+                state.clientPhone = formatted.value;
+                try { inputPhone.setSelectionRange(formatted.cursor, formatted.cursor); } catch (err) {}
+                if (state.errors.phone) { delete state.errors.phone; setFieldError('inputPhone', 'errorPhone', ''); }
+              }
+            }
+          });
+
+          inputPhone.addEventListener('input', function (event) {
+            const selStart = typeof inputPhone.selectionStart === 'number' ? inputPhone.selectionStart : inputPhone.value.length;
+            applyPhoneFormatted(inputPhone.value, selStart, event && event.inputType ? event.inputType : '');
+          });
+        }
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          handleFormSubmit();
+        });
+      }
+
+      /* ---------- Отправка формы записи ---------- */
+
+      function handleFormSubmit() {
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn && submitBtn.disabled) return;
+
+        const now = new Date();
+        const errors = {};
+        const nameClean = state.clientName.trim();
+
+        if (nameClean.length < 2 || !HAS_LETTER_RE.test(nameClean)) {
+          errors.name = nameClean ? 'Введите корректное имя (минимум 2 буквы).' : 'Введите ваше имя.';
+        }
+        const phoneErr = validatePhone(state.clientPhone);
+        if (phoneErr) errors.phone = phoneErr;
+        if (!state.consentAccepted) errors.consent = 'Подтвердите согласие на обработку персональных данных.';
+
+        const chosenValid = getSlotStates(state.dateIndex, now).some(function (s) {
+          return s.value === state.timeSlot && !s.disabled;
+        });
+
+        state.errors = errors;
+        setFieldError('inputName', 'errorName', errors.name || '');
+        setFieldError('inputPhone', 'errorPhone', errors.phone || '');
+        setFieldError('inputConsent', 'errorConsent', errors.consent || '');
+
+        if (Object.keys(errors).length > 0) {
+          haptic('notification', 'warning');
+          const firstInvalid = document.querySelector('#orderForm .is-invalid');
+          if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus({ preventScroll: true });
+          }
+          return;
+        }
+        if (!chosenValid) {
+          haptic('notification', 'warning');
+          refreshDateAndSlotUI();
+          showToast('Выбранный слот недоступен, выберите актуальное время');
+          return;
+        }
+
+        const dateOptions = getDateOptions(now);
+        const item = getSelectedItem();
+        const dateObj = dateOptions[state.dateIndex] || dateOptions[0];
+        const honeypotEl = document.getElementById('honeypotInput');
+
+        const submission = {
+          orderId: '',
+          isLiveSent: false,
+          nicheName: APP_CONFIG.businessName,
+          orderTypeTitle: 'Новая запись',
+          itemName: item.name,
+          itemMeta: item.meta,
+          master: state.selectorValue,
+          address: sanitizeText(APP_CONFIG.address, 160),
+          extraValue: state.extraValue.trim(),
+          dateLabel: dateObj.fullLabel,
+          timeSlot: state.timeSlot,
+          name: nameClean,
+          phone: state.clientPhone.trim(),
+          total: item.price,
+          timestamp: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')
+        };
+
+        const baseUrl = getCleanApiBaseUrl();
+        if (!baseUrl) {
+          state.lastSubmission = submission;
+          haptic('notification', 'success');
+          openModal('confirmModal', submitBtn, 'modalDoneBtn');
+          return;
+        }
+
+        const payload = {
+          business_name: submission.nicheName,
+          order_type: submission.orderTypeTitle,
+          item_name: submission.itemName,
+          item_meta: submission.itemMeta,
+          selector_or_method: submission.master ? 'Мастер: ' + submission.master : '',
+          address: submission.address,
+          extra_comment: submission.extraValue,
+          date_label: submission.dateLabel,
+          time_slot: submission.timeSlot,
+          client_name: submission.name,
+          client_phone: submission.phone,
+          total_price: submission.total,
+          honeypot: honeypotEl ? honeypotEl.value : ''
+        };
+
+        const prevBtnText = submitBtn ? submitBtn.textContent : 'Подтвердить';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Отправка…';
+        }
+        const restoreSubmitBtn = function () {
+          if (submitBtn && document.body.contains(submitBtn)) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = prevBtnText;
+          }
+        };
+
+        fetchWithTimeout(baseUrl + '/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (response) {
+          return response.text().then(function (rawText) {
+            let parsed = null;
+            try { parsed = rawText ? JSON.parse(rawText) : null; } catch (err) {}
+            if (!response.ok || (parsed && parsed.ok === false)) {
+              throw new Error((parsed && (parsed.error || parsed.message)) || ('HTTP ' + response.status));
+            }
+            return parsed;
+          });
+        }).then(function (data) {
+          restoreSubmitBtn();
+          submission.isLiveSent = true;
+          if (data && (data.order_id != null || data.id != null)) {
+            submission.orderId = String(data.order_id != null ? data.order_id : data.id);
+          }
+          state.lastSubmission = submission;
+          haptic('notification', 'success');
+          showToast('Заявка успешно отправлена');
+          openModal('confirmModal', submitBtn, 'modalDoneBtn');
+        }).catch(function () {
+          restoreSubmitBtn();
+          haptic('notification', 'error');
+          showToast('Не удалось отправить заявку. Попробуйте ещё раз позже');
+        });
+      }
+
+      function buildOrderShareText(sub) {
+        if (!sub) return '';
+        const lines = [
+          sub.orderId ? 'Новая запись №' + sub.orderId : sub.orderTypeTitle,
+          'Барбершоп: ' + sub.nicheName,
+          'Услуга: ' + sub.itemName + (sub.itemMeta ? ' (' + sub.itemMeta + ')' : '')
+        ];
+        if (sub.master) lines.push('Мастер: ' + sub.master);
+        if (sub.address) lines.push('Адрес: ' + sub.address);
+        if (sub.extraValue) lines.push('Комментарий: ' + sub.extraValue);
+        lines.push('Когда: ' + sub.dateLabel + ', ' + sub.timeSlot);
+        lines.push('Клиент: ' + sub.name);
+        lines.push('Телефон: ' + sub.phone);
+        lines.push('Итого: ' + formatPrice(sub.total));
+        return lines.join('\n');
+      }
+
+      function renderOrderPreview() {
+        const sub = state.lastSubmission;
+        const container = document.getElementById('orderPreview');
+        const titleEl = document.getElementById('confirmModalTitle');
+        const subtitleEl = document.getElementById('confirmModalSubtitle');
+        if (!sub || !container) return;
+
+        if (titleEl) {
+          titleEl.textContent = sub.isLiveSent
+            ? (sub.orderId ? 'Заявка №' + sub.orderId + ' оформлена' : 'Заявка оформлена')
+            : 'Заявка сформирована';
+        }
+        if (subtitleEl) {
+          subtitleEl.textContent = sub.isLiveSent
+            ? 'Администратор получил детали записи и скоро свяжется с вами для подтверждения.'
+            : 'Скопируйте текст заявки и передайте администратору для подтверждения времени.';
+        }
+
+        let rows =
+          '<div class="msg-line"><span class="msg-key">Услуга</span><span class="msg-val">' + escapeHtml(sub.itemName) + (sub.itemMeta ? ' (' + escapeHtml(sub.itemMeta) + ')' : '') + '</span></div>';
+        if (sub.master) {
+          rows += '<div class="msg-line"><span class="msg-key">Мастер</span><span class="msg-val">' + escapeHtml(sub.master) + '</span></div>';
+        }
+        if (sub.address) {
+          rows += '<div class="msg-line"><span class="msg-key">Адрес</span><span class="msg-val">' + escapeHtml(sub.address) + '</span></div>';
+        }
+        if (sub.extraValue) {
+          rows += '<div class="msg-line"><span class="msg-key">Комментарий</span><span class="msg-val">' + escapeHtml(sub.extraValue) + '</span></div>';
+        }
+        rows +=
+          '<div class="msg-line"><span class="msg-key">Когда</span><span class="msg-val tabular">' + escapeHtml(sub.dateLabel + ', ' + sub.timeSlot) + '</span></div>' +
+          '<div class="msg-line"><span class="msg-key">Клиент</span><span class="msg-val">' + escapeHtml(sub.name) + '</span></div>' +
+          '<div class="msg-line"><span class="msg-key">Телефон</span><span class="msg-val tabular">' + escapeHtml(sub.phone) + '</span></div>';
+
+        container.innerHTML =
+          '<div class="msg-head">' +
+            '<div class="msg-sender">' +
+              '<span class="msg-avatar" aria-hidden="true">' + ICONS.logoBarber + '</span>' +
+              '<div><div class="msg-title">' + escapeHtml(sub.nicheName) + '</div><div class="msg-sub">' + (sub.isLiveSent ? 'Передано администратору' : 'Детали вашей записи') + '</div></div>' +
+            '</div>' +
+            '<span class="msg-time tabular">' + escapeHtml(sub.timestamp) + '</span>' +
+          '</div>' +
+          '<div class="msg-order-type">' + escapeHtml(sub.orderTypeTitle) + '</div>' +
+          rows +
+          '<div class="msg-total"><span>Итого</span><span class="tabular">' + formatPrice(sub.total) + '</span></div>';
+      }
+
+      /* ---------- Система модальных окон со стеком, фокусом и кнопкой «Назад» ---------- */
+
+      function pushModalHistory(modalId) {
+        try {
+          const nextDepth = state.historyModalDepth + 1;
+          window.history.pushState(Object.assign({}, window.history.state || {}, { appModalDepth: nextDepth, appModalId: modalId }), '', window.location.href);
+          state.historyModalDepth = nextDepth;
+          return true;
+        } catch (err) { return false; }
+      }
+
+      function replaceModalHistory(modalId) {
+        try {
+          window.history.replaceState(Object.assign({}, window.history.state || {}, { appModalDepth: state.historyModalDepth, appModalId: modalId }), '', window.location.href);
+        } catch (err) {}
+      }
+
+      function setBackgroundInert(isInert) {
+        ['appHeader', 'appScroll', 'bottomNav'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.inert = isInert;
+          if (isInert) el.setAttribute('inert', '');
+          else el.removeAttribute('inert');
+        });
+      }
+
+      function setTriggerExpanded(modalId, expanded) {
+        if (modalId !== 'itemPickerModal') return;
+        const trig = document.getElementById('itemPickerTrigger');
+        if (trig) trig.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      }
+
+      function getFocusableIn(container) {
+        if (!container) return [];
+        const selector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        return Array.from(container.querySelectorAll(selector)).filter(function (el) {
+          return !el.hidden && el.offsetParent !== null;
+        });
+      }
+
+      function openModal(modalId, returnFocusEl, initialFocusId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        if (state.modalFocusTimer) { clearTimeout(state.modalFocusTimer); state.modalFocusTimer = null; }
+
+        let replacingModal = false;
+        if (state.activeModalId && state.activeModalId !== modalId) {
+          if (modalId === 'copyFallbackModal') {
+            const parentModal = document.getElementById(state.activeModalId);
+            if (parentModal) { parentModal.inert = true; parentModal.setAttribute('inert', ''); }
+            state.modalStack.push({ id: state.activeModalId, returnFocusEl: state.modalReturnFocusEl });
+          } else {
+            closeActiveModal(false, true);
+            replacingModal = true;
+          }
+        }
+
+        if (modalId === 'itemPickerModal') renderItemPickerSheet();
+        if (modalId === 'confirmModal') renderOrderPreview();
+        if (modalId === 'privacyModal') {
+          const pText = document.getElementById('privacyModalText');
+          if (pText) {
+            pText.textContent = 'Указывая имя и телефон, вы соглашаетесь на обработку контактных данных исключительно для подтверждения записи и обратной связи от администратора «' + APP_CONFIG.businessName + '». Мы не передаём контакты третьим лицам и не рассылаем спам.';
+          }
+        }
+
+        state.modalReturnFocusEl = returnFocusEl || document.activeElement;
+        state.activeModalId = modalId;
+
+        if (replacingModal && state.historyModalDepth > 0) replaceModalHistory(modalId);
+        else if (!state.closingFromPopstate) pushModalHistory(modalId);
+
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+
+        modal.inert = false;
+        modal.removeAttribute('inert');
+        modal.setAttribute('aria-hidden', 'false');
+        modal.setAttribute('aria-modal', 'true');
+        modal.classList.add('is-open');
+        setBackgroundInert(true);
+        setTriggerExpanded(modalId, true);
+
+        let focused = false;
+        const doFocus = function () {
+          if (focused || state.activeModalId !== modalId) return;
+          focused = true;
+          const target = (initialFocusId && document.getElementById(initialFocusId)) || getFocusableIn(modal)[0];
+          if (target && typeof target.focus === 'function') {
+            try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+          }
+        };
+        requestAnimationFrame(doFocus);
+        state.modalFocusTimer = setTimeout(doFocus, 240);
+      }
+
+      function closeActiveModal(restoreFocus, keepHistory) {
+        const modalId = state.activeModalId;
+        if (!modalId) return;
+        const modal = document.getElementById(modalId);
+        const returnFocusEl = state.modalReturnFocusEl;
+        if (state.modalFocusTimer) { clearTimeout(state.modalFocusTimer); state.modalFocusTimer = null; }
+
+        if (modal) {
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+          modal.inert = true;
+          modal.setAttribute('inert', '');
+        }
+        setTriggerExpanded(modalId, false);
+
+        state.activeModalId = null;
+        state.modalReturnFocusEl = null;
+
+        if (!keepHistory && !state.closingFromPopstate && state.historyModalDepth > 0) {
+          state.historyModalDepth -= 1;
+          state.pendingHistoryBackCount += 1;
+          try { window.history.back(); } catch (err) { state.pendingHistoryBackCount = Math.max(0, state.pendingHistoryBackCount - 1); }
+        }
+
+        const parent = state.modalStack.pop();
+        if (parent) {
+          const parentModal = document.getElementById(parent.id);
+          if (parentModal) {
+            parentModal.inert = false;
+            parentModal.removeAttribute('inert');
+            state.activeModalId = parent.id;
+            state.modalReturnFocusEl = parent.returnFocusEl;
+            if (restoreFocus && returnFocusEl && document.body.contains(returnFocusEl)) {
+              try { returnFocusEl.focus({ preventScroll: true }); } catch (err) {}
+            }
+            return;
+          }
+        }
+
+        setBackgroundInert(false);
+        if (restoreFocus && returnFocusEl && document.body.contains(returnFocusEl)) {
+          try { returnFocusEl.focus({ preventScroll: true }); } catch (err) {}
+        }
+      }
+
+      function bindGlobalEvents() {
+        /* Переключение 3 вкладок нижней навигации */
+        document.querySelectorAll('#bottomNav .nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const nextTab = btn.dataset.tab;
+            if (!nextTab || nextTab === state.activeTab) return;
+            state.activeTab = nextTab;
+            haptic('selection');
+            render(true);
+            scrollTop();
+          });
+        });
+
+        /* Закрытие модалок по кнопкам и фону */
+        const closeMap = {
+          itemPickerCloseBtn: 'itemPickerModal',
+          confirmModalCloseBtn: 'confirmModal',
+          modalDoneBtn: 'confirmModal',
+          copyFallbackCloseBtn: 'copyFallbackModal',
+          copyFallbackDoneBtn: 'copyFallbackModal',
+          privacyModalCloseBtn: 'privacyModal',
+          privacyModalDoneBtn: 'privacyModal'
+        };
+        Object.keys(closeMap).forEach(function (btnId) {
+          const btn = document.getElementById(btnId);
+          if (btn) {
+            btn.addEventListener('click', function () {
+              if (state.activeModalId === closeMap[btnId]) closeActiveModal(true);
+            });
+          }
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+          backdrop.addEventListener('click', function (event) {
+            if (event.target === backdrop && state.activeModalId === backdrop.id) {
+              closeActiveModal(true);
+            }
+          });
+        });
+
+        /* Копирование текста заявки */
+        const modalCopyBtn = document.getElementById('modalCopyOrderBtn');
+        if (modalCopyBtn) {
+          modalCopyBtn.addEventListener('click', function () {
+            const text = buildOrderShareText(state.lastSubmission);
+            if (text) copyToClipboard(text, 'Текст заявки скопирован', modalCopyBtn);
+          });
+        }
+
+        /* Повторная запись */
+        const modalResetBtn = document.getElementById('modalResetBtn');
+        if (modalResetBtn) {
+          modalResetBtn.addEventListener('click', function () {
+            state.extraValue = '';
+            state.errors = {};
+            state.consentAccepted = false;
+            state.userPickedDate = false;
+            state.dateIndex = 0;
+            state.timeSlot = '';
+            closeActiveModal(false);
+            state.activeTab = 'form';
+            render(true);
+            scrollTop();
+          });
+        }
+
+        /* Клавиатурная навигация: Escape и удержание фокуса внутри активной модалки */
+        document.addEventListener('keydown', function (event) {
+          if (!state.activeModalId) return;
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            closeActiveModal(true);
+            return;
+          }
+          if (event.key === 'Tab') {
+            const modal = document.getElementById(state.activeModalId);
+            const focusables = getFocusableIn(modal);
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        });
+
+        /* Поддержка системной кнопки «Назад» для закрытия шторок */
+        window.addEventListener('popstate', function () {
+          if (state.pendingHistoryBackCount > 0) {
+            state.pendingHistoryBackCount -= 1;
+            return;
+          }
+          if (state.activeModalId) {
+            state.closingFromPopstate = true;
+            state.historyModalDepth = Math.max(0, state.historyModalDepth - 1);
+            closeActiveModal(true, true);
+            state.closingFromPopstate = false;
+          }
+        });
+
+        /* Периодическая актуализация статуса «Открыто/Закрыто» и слотов */
+        setInterval(function () {
+          updateStatusHeader();
+          if (state.activeTab === 'form' && !state.activeModalId) {
+            const nextAvail = computeAvailabilityState();
+            if (nextAvail.signature !== state.lastAvailSig) {
+              refreshDateAndSlotUI();
+            }
+          }
+        }, 60000);
+      }
+
+      /* ---------- Точка входа ---------- */
+
+      function init() {
+        initTelegramWebApp();
+        state.items = FALLBACK_ITEMS.map(function (it) { return Object.assign({}, it); });
+        state.selectedItemId = state.items[0].id;
+        state.selectorValue = (APP_CONFIG.masters && APP_CONFIG.masters[0]) || '';
+        syncDateAndSlotAvailability();
+        render(false);
+        bindGlobalEvents();
+        loadCatalog();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
